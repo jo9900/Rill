@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rill.App/Rill.App.csproj" />
+    <Project Path="src/Rill.Core/Rill.Core.csproj" />
+    <Project Path="src/Rill.Windows/Rill.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rill.App.Tests/Rill.App.Tests.csproj" />
+    <Project Path="tests/Rill.Core.Tests/Rill.Core.Tests.csproj" />
+    <Project Path="tests/Rill.EndToEnd/Rill.EndToEnd.csproj" />
+    <Project Path="tests/Rill.Tone/Rill.Tone.csproj" />
+  </Folder>
+</Solution>
