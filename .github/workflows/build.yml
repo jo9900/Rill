@@ -1,9 +1,8 @@
 name: Build
 
-# Windows minutes count double on a private repository, so this runs for pull
-# requests and on demand, not for every push.
+# Windows minutes count double on a private repository, so this runs only when
+# someone starts it.
 on:
-  pull_request:
   workflow_dispatch:
 
 permissions:

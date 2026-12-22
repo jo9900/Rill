@@ -45,7 +45,7 @@ dotnet test tests/Rill.App.Tests -c Release
 dotnet publish src/Rill.App -c Release -r win-x64 --self-contained -o artifacts/app
 ```
 
-安装包由 GitHub Actions 的 Build 流程生成，在运行结果页面的 Artifacts 里下载。这个流程只在 PR 和手动触发时运行，因为私有仓库的 Windows 机器按双倍分钟数计费。
+安装包由 GitHub Actions 的 Build 流程生成，在运行结果页面的 Artifacts 里下载。这个流程只能手动触发，因为私有仓库的 Windows 机器按双倍分钟数计费。
 
 ## 第三方
 
