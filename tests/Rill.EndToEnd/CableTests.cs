@@ -155,13 +155,31 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
     [Fact]
     public void Captures_all_computer_sound()
     {
+        // The listener runs as a process of its own: Windows leaves the
+        // listening process and everything it started out of what it hears,
+        // and the tone is started by this process.
+        Process tone = StartTone();
+        using var listener = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, ToneApp), "listen")
+        {
+            RedirectStandardOutput = true,
+        })!;
+        string heard = listener.StandardOutput.ReadToEnd();
+        Assert.True(listener.WaitForExit(10000));
+        StopTone(tone);
+        Assert.Equal(0.25, double.Parse(heard, System.Globalization.CultureInfo.InvariantCulture), 0.03);
+    }
+
+    [Fact]
+    public void Leaves_its_own_sound_out_of_the_computer_sound()
+    {
+        // Otherwise the monitor would feed the mix back into itself.
         Process tone = StartTone();
         float peak = 0;
-        using (_backend.CaptureSystem(block => { foreach (float sample in block) peak = Math.Max(peak, sample); }))
+        using (_backend.CaptureSystem(block => { foreach (float sample in block) peak = Math.Max(peak, Math.Abs(sample)); }))
         {
             Thread.Sleep(1500);
         }
         StopTone(tone);
-        Assert.Equal(0.25, peak, 0.03);
+        Assert.Equal(0, peak);
     }
 }
