@@ -1,5 +1,6 @@
 using System.Runtime;
 using Avalonia;
+using Rill.Core;
 
 namespace Rill.App;
 
@@ -23,6 +24,8 @@ internal static class Program
             instance.Set();
             return 0;
         }
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Journal.Write(e.ExceptionObject.ToString() ?? "Unknown failure");
 
         // Garbage collection pauses would be heard as gaps.
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
