@@ -47,6 +47,7 @@ internal sealed class FakeBackend : IAudioBackend
 internal sealed class FakeStream(CaptureSink? sink, RenderSource? source, Action closed) : IAudioStream
 {
     public AudioFault Fault { get; set; }
+    public long Glitches => 0;
     public void Deliver(float value) => sink!(Enumerable.Repeat(value, 960).ToArray());
 
     public float[] Pull()
