@@ -28,16 +28,19 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
     /// <summary>Records what an app would hear from the virtual microphone. Left channel only.</summary>
     private float[] Record(double seconds)
     {
-        var samples = new List<float>();
-        using (_backend.CaptureDevice(CableOutput.Id, block =>
+        // Filled without allocating, so that this test does not disturb the audio it measures.
+        var samples = new float[(int)((seconds + 1) * AudioFormat.SampleRate)];
+        int count = 0;
+        using (IAudioStream capture = _backend.CaptureDevice(CableOutput.Id, block =>
         {
-            for (int i = 0; i < block.Length; i += AudioFormat.Channels) samples.Add(block[i]);
+            for (int i = 0; i < block.Length && count < samples.Length; i += AudioFormat.Channels) samples[count++] = block[i];
         }))
         {
             Thread.Sleep(TimeSpan.FromSeconds(seconds + 0.5));
+            log.WriteLine($"capture glitches {capture.Glitches}");
         }
         // The first moments belong to the devices starting up.
-        return [.. samples.Skip(AudioFormat.SampleRate / 4).Take((int)(seconds * AudioFormat.SampleRate))];
+        return [.. samples.Take(count).Skip(AudioFormat.SampleRate / 4).Take((int)(seconds * AudioFormat.SampleRate))];
     }
 
     private static double Rms(ReadOnlySpan<float> samples)
@@ -107,6 +110,7 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         });
         float[] heard = Record(5);
         (double low, double high) = Range(heard);
+        log.WriteLine($"render glitches {stream.Glitches}");
         log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
         Assert.Equal(1000, Frequency(heard), 2.0);
         Assert.Equal(ToneRms, Rms(heard), 0.01);
