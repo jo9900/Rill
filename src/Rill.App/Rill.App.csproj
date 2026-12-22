@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Rill</AssemblyName>
+    <RootNamespace>Rill.App</RootNamespace>
+    <ApplicationIcon>Assets/rill.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;zh-Hans</SatelliteResourceLanguages>
+    <Product>Rill</Product>
+    <AssemblyTitle>Rill</AssemblyTitle>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <ProjectReference Include="../Rill.Core/Rill.Core.csproj" />
+    <ProjectReference Include="../Rill.Windows/Rill.Windows.csproj" />
+    <InternalsVisibleTo Include="Rill.App.Tests" />
+    <AvaloniaResource Include="Assets/**" />
+    <EmbeddedResource Update="Localization/Strings.resx" LogicalName="Rill.App.Localization.Strings.resources" />
+    <EmbeddedResource Update="Localization/Strings.zh-Hans.resx" LogicalName="Rill.App.Localization.Strings.zh-Hans.resources" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Sources" xml:space="preserve"><value>声音来源</value></data>
+  <data name="AddSource" xml:space="preserve"><value>添加来源</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>还没有声音来源</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>添加麦克风或应用，它的声音就会流进虚拟麦克风。</value></data>
+  <data name="VirtualMic" xml:space="preserve"><value>虚拟麦克风</value></data>
+  <data name="PickInApps" xml:space="preserve"><value>在会议或直播软件里，把麦克风选成：</value></data>
+  <data name="Copy" xml:space="preserve"><value>复制名称</value></data>
+  <data name="Copied" xml:space="preserve"><value>已复制</value></data>
+  <data name="Volume" xml:space="preserve"><value>音量</value></data>
+  <data name="Mute" xml:space="preserve"><value>静音</value></data>
+  <data name="Unmute" xml:space="preserve"><value>取消静音</value></data>
+  <data name="Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="MixLive" xml:space="preserve"><value>正在输出</value></data>
+  <data name="MixMuted" xml:space="preserve"><value>已静音</value></data>
+  <data name="MixFailed" xml:space="preserve"><value>无法使用虚拟声卡</value></data>
+  <data name="MixStarting" xml:space="preserve"><value>正在启动</value></data>
+  <data name="Monitor" xml:space="preserve"><value>监听混音</value></data>
+  <data name="MonitorHint" xml:space="preserve"><value>用自己的耳机听对方听到的声音。已添加的应用会听到两遍，因为它们本身也在播放。</value></data>
+  <data name="MonitorLoop" xml:space="preserve"><value>当前输出就是虚拟声卡，请改选耳机或音箱。</value></data>
+  <data name="MonitorFailed" xml:space="preserve"><value>无法在这个设备上播放</value></data>
+  <data name="DefaultOutput" xml:space="preserve"><value>Windows 默认输出</value></data>
+  <data name="DefaultInput" xml:space="preserve"><value>默认麦克风</value></data>
+  <data name="SystemSound" xml:space="preserve"><value>电脑的全部声音</value></data>
+  <data name="SystemSoundHint" xml:space="preserve"><value>你听到的一切，包括通话里对方的声音</value></data>
+  <data name="GroupApps" xml:space="preserve"><value>应用</value></data>
+  <data name="GroupInputs" xml:space="preserve"><value>麦克风和输入设备</value></data>
+  <data name="GroupSystem" xml:space="preserve"><value>全部声音</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>搜索应用和设备</value></data>
+  <data name="Playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="Added" xml:space="preserve"><value>已添加</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>没有找到。请先打开应用，再回来看。</value></data>
+  <data name="StateLive" xml:space="preserve"><value>已接入</value></data>
+  <data name="StateMuted" xml:space="preserve"><value>已静音</value></data>
+  <data name="StateStarting" xml:space="preserve"><value>正在启动</value></data>
+  <data name="StateWaitingApp" xml:space="preserve"><value>等待应用打开</value></data>
+  <data name="StateWaitingDevice" xml:space="preserve"><value>设备未连接</value></data>
+  <data name="StateLoop" xml:space="preserve"><value>Windows 默认麦克风是虚拟声卡，请在 Windows 里改回真正的麦克风。</value></data>
+  <data name="StateDoubled" xml:space="preserve"><value>已经包含你单独添加的应用，它们会重复</value></data>
+  <data name="FaultAccess" xml:space="preserve"><value>Windows 禁止了麦克风访问</value></data>
+  <data name="FaultBusy" xml:space="preserve"><value>设备被其他应用独占</value></data>
+  <data name="FaultLost" xml:space="preserve"><value>设备断开，正在重试</value></data>
+  <data name="FaultUnsupported" xml:space="preserve"><value>这个版本的 Windows 不支持抓取应用声音</value></data>
+  <data name="FaultOther" xml:space="preserve"><value>出错了，正在重试</value></data>
+  <data name="Fix" xml:space="preserve"><value>去设置</value></data>
+  <data name="DefaultOutputWarning" xml:space="preserve"><value>Windows 正把所有声音播放到虚拟声卡，所以你听不到。请把输出改回音箱或耳机。</value></data>
+  <data name="OpenSoundSettings" xml:space="preserve"><value>打开声音设置</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Language" xml:space="preserve"><value>语言</value></data>
+  <data name="LanguageAuto" xml:space="preserve"><value>跟随 Windows</value></data>
+  <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
+  <data name="StartAtLogin" xml:space="preserve"><value>登录时自动启动</value></data>
+  <data name="StartAtLoginHint" xml:space="preserve"><value>启动后只在通知区域运行，不弹出窗口。</value></data>
+  <data name="CloseHint" xml:space="preserve"><value>关闭窗口后，Rill 会继续在通知区域运行。</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>还差一个驱动</value></data>
+  <data name="SetupText" xml:space="preserve"><value>Rill 把声音送进 VB-CABLE，这是 VB-Audio 出品的免费虚拟声卡。只需要安装一次。</value></data>
+  <data name="SetupStep1" xml:space="preserve"><value>从官网下载 VB-CABLE</value></data>
+  <data name="SetupStep2" xml:space="preserve"><value>解压后，以管理员身份运行 VBCABLE_Setup_x64，点击 Install Driver</value></data>
+  <data name="SetupStep3" xml:space="preserve"><value>如果安装程序要求，重启电脑</value></data>
+  <data name="SetupDownload" xml:space="preserve"><value>打开下载页面</value></data>
+  <data name="SetupWaiting" xml:space="preserve"><value>正在等待 VB-CABLE，装好后这个页面会自动关闭。</value></data>
+  <data name="SetupDonation" xml:space="preserve"><value>VB-CABLE 是 VB-Audio 的捐赠软件，觉得好用可以支持他们。</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>打开 Rill</value></data>
+  <data name="TrayMute" xml:space="preserve"><value>虚拟麦克风静音</value></data>
+  <data name="TrayQuit" xml:space="preserve"><value>退出 Rill</value></data>
+</root>
