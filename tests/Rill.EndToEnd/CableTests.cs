@@ -1,0 +1,167 @@
+using System.Diagnostics;
+using Rill.Core.Audio;
+using Rill.Core.Engine;
+using Rill.Core.Settings;
+using Rill.Windows;
+using Xunit.Abstractions;
+
+namespace Rill.EndToEnd;
+
+/// <summary>
+/// Real audio on a real Windows with VB-CABLE installed. Run these with
+/// nothing else playing.
+/// </summary>
+public sealed class CableTests(ITestOutputHelper log) : IDisposable
+{
+    private const string ToneApp = "Rill.Tone.exe";
+    private const double ToneRms = 0.25 / 1.41421356;
+
+    private readonly WindowsAudioBackend _backend = new();
+
+    public void Dispose() => _backend.Dispose();
+
+    private AudioDevice CableOutput => _backend.GetDevices().First(d => d is { Flow: DeviceFlow.Capture, IsVirtualCable: true });
+
+    private AudioDevice CableInput => _backend.GetDevices().First(d =>
+        d is { Flow: DeviceFlow.Render, IsVirtualCable: true } && !d.Name.Contains("16"));
+
+    /// <summary>Records what an app would hear from the virtual microphone. Left channel only.</summary>
+    private float[] Record(double seconds)
+    {
+        var samples = new List<float>();
+        using (_backend.CaptureDevice(CableOutput.Id, block =>
+        {
+            for (int i = 0; i < block.Length; i += AudioFormat.Channels) samples.Add(block[i]);
+        }))
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(seconds + 0.5));
+        }
+        // The first moments belong to the devices starting up.
+        return [.. samples.Skip(AudioFormat.SampleRate / 4).Take((int)(seconds * AudioFormat.SampleRate))];
+    }
+
+    private static double Rms(ReadOnlySpan<float> samples)
+    {
+        double sum = 0;
+        foreach (float sample in samples) sum += sample * sample;
+        return Math.Sqrt(sum / samples.Length);
+    }
+
+    private static double Frequency(float[] samples) =>
+        samples.Zip(samples.Skip(1)).Count(pair => pair.First < 0 && pair.Second >= 0)
+        * (double)AudioFormat.SampleRate / samples.Length;
+
+    /// <summary>The quietest and loudest stretch of 10 ms; a gap or a click pulls them apart.</summary>
+    private static (double Low, double High) Range(float[] samples)
+    {
+        double[] blocks = [.. samples.Chunk(AudioFormat.PeriodFrames).Where(b => b.Length == AudioFormat.PeriodFrames).Select(b => Rms(b))];
+        return (blocks.Min(), blocks.Max());
+    }
+
+    private static Process StartTone()
+    {
+        var process = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, ToneApp))
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+        })!;
+        Assert.Equal("playing", process.StandardOutput.ReadLine());
+        return process;
+    }
+
+    private static void StopTone(Process process)
+    {
+        process.StandardInput.Close();
+        Assert.True(process.WaitForExit(5000));
+        Assert.Equal(0, process.ExitCode);
+        process.Dispose();
+    }
+
+    private static void WaitFor(Func<bool> condition)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15), "Timed out");
+            Thread.Sleep(50);
+        }
+    }
+
+    [Fact]
+    public void Finds_both_sides_of_the_cable()
+    {
+        foreach (AudioDevice device in _backend.GetDevices()) log.WriteLine(device.ToString());
+        Assert.Equal(CableInput.Adapter, CableOutput.Adapter);
+    }
+
+    [Fact]
+    public void Carries_a_tone_through_the_cable()
+    {
+        long frame = 0;
+        using IAudioStream stream = _backend.Render(CableInput.Id, block =>
+        {
+            for (int i = 0; i < block.Length; i += 2, frame++)
+            {
+                block[i] = block[i + 1] = 0.25f * (float)Math.Sin(2 * Math.PI * 1000 * frame / AudioFormat.SampleRate);
+            }
+        });
+        float[] heard = Record(5);
+        (double low, double high) = Range(heard);
+        log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
+        Assert.Equal(1000, Frequency(heard), 2.0);
+        Assert.Equal(ToneRms, Rms(heard), 0.01);
+        Assert.InRange(low, ToneRms * 0.9, ToneRms * 1.1);
+    }
+
+    [Fact]
+    public void Mixes_an_app_into_the_virtual_microphone()
+    {
+        Process tone = StartTone();
+        var source = new SourceSettings { Kind = SourceKind.App, Target = ToneApp, Volume = Loudness.Max };
+        using var engine = new MixEngine(_backend);
+        try
+        {
+            Assert.Contains(_backend.GetApps(), app => app.Executable == ToneApp && app.IsPlaying);
+
+            engine.Apply(new RillSettings { Sources = [source] });
+            engine.Start();
+            WaitFor(() => engine.Status.Sources.GetValueOrDefault(source.Id).State == SourceState.Running);
+            Thread.Sleep(1000);
+            engine.TakeSourceLevel(source.Id);
+            Thread.Sleep(500);
+            Assert.Equal(0.25 * Loudness.ToGain(Loudness.Max), engine.TakeSourceLevel(source.Id), 0.03);
+
+            // This machine has no other output, so the tone also reaches the
+            // cable directly. Both are the same steady sine: whatever their
+            // phase, the sum is louder than the direct one and never varies.
+            float[] heard = Record(20);
+            (double low, double high) = Range(heard);
+            log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
+            Assert.Equal(440, Frequency(heard), 1.0);
+            Assert.True(low > ToneRms * 1.15, "The app is missing from the mix or drops out");
+        }
+        finally
+        {
+            StopTone(tone);
+        }
+        WaitFor(() => engine.Status.Sources[source.Id].State == SourceState.Waiting);
+
+        // Rill picks the app up again when it comes back.
+        tone = StartTone();
+        WaitFor(() => engine.Status.Sources[source.Id].State == SourceState.Running);
+        StopTone(tone);
+    }
+
+    [Fact]
+    public void Captures_all_computer_sound()
+    {
+        Process tone = StartTone();
+        float peak = 0;
+        using (_backend.CaptureSystem(block => { foreach (float sample in block) peak = Math.Max(peak, sample); }))
+        {
+            Thread.Sleep(1500);
+        }
+        StopTone(tone);
+        Assert.Equal(0.25, peak, 0.03);
+    }
+}

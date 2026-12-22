@@ -1,0 +1,70 @@
+name: Build
+
+# Windows minutes count double on a private repository, so this runs for pull
+# requests and on demand, not for every push.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build -c Release
+      - name: Unit and window tests
+        run: |
+          dotnet test tests/Rill.Core.Tests -c Release --no-build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test tests/Rill.App.Tests -c Release --no-build
+        env:
+          RILL_SNAPSHOTS: ${{ github.workspace }}\artifacts\pictures
+      - name: Publish
+        run: dotnet publish src/Rill.App -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -o artifacts/app
+      - name: Start without the driver
+        run: ./scripts/screenshot.ps1 -App artifacts/app/Rill.exe -Picture artifacts/pictures/real-setup.png
+      - name: Install VB-CABLE
+        run: ./scripts/install-vb-cable.ps1
+      - name: Tests with real audio
+        run: dotnet test tests/Rill.EndToEnd -c Release --no-build --logger "console;verbosity=detailed"
+      - name: Start with the driver
+        run: ./scripts/screenshot.ps1 -App artifacts/app/Rill.exe -Picture artifacts/pictures/real-mix.png
+      - name: Installer
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) { choco install innosetup --yes --no-progress }
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          & $compiler "/DAppVersion=$version" installer/rill.iss
+      - name: Install and remove
+        run: |
+          $setup = (Get-Item artifacts/Rill-Setup-*.exe).FullName
+          Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait
+          $folder = "$env:LOCALAPPDATA\Programs\Rill"
+          if (-not (Test-Path "$folder\Rill.exe")) { throw "Not installed" }
+          Start-Process "$folder\unins000.exe" -ArgumentList "/VERYSILENT" -Wait
+          if (Test-Path "$folder\Rill.exe") { throw "Not removed" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rill
+          path: |
+            artifacts/Rill-Setup-*.exe
+            artifacts/pictures
+          retention-days: 14

@@ -1,0 +1,304 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Rill.App.Localization;
+using Rill.Core;
+using Rill.Core.Engine;
+using Rill.Core.Settings;
+
+namespace Rill.App.ViewModels;
+
+/// <summary>An output that can play the mix. A null id follows the Windows default.</summary>
+public sealed record OutputChoice(string? Id, string Name);
+
+/// <summary>A language of the interface. A null code follows Windows.</summary>
+public sealed record LanguageChoice(string? Code, string Name);
+
+public sealed partial class MainViewModel : ObservableObject, IDisposable
+{
+    private const string DownloadPage = "https://vb-audio.com/Cable/";
+    private const string SoundSettings = "ms-settings:sound";
+    private const double MeterFall = 0.035;
+
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+
+    // Sources take these in order. Chosen to stay apart in light and dark.
+    private static readonly Color[] Palette =
+    [
+        Color.Parse("#2FBF9F"), Color.Parse("#4C93F0"), Color.Parse("#F0983C"),
+        Color.Parse("#D868A8"), Color.Parse("#8E7CF0"), Color.Parse("#C2A92B"),
+    ];
+
+    private readonly MixEngine _engine;
+    private readonly SettingsStore _store;
+    private readonly IconStore _icons;
+    private readonly DispatcherTimer _saveTimer;
+    private RillSettings _settings;
+    private EngineStatus _status;
+
+    public MainViewModel(MixEngine engine, IAudioBackend backend, SettingsStore store, IconStore icons, IDesktop desktop)
+    {
+        _engine = engine;
+        _store = store;
+        _icons = icons;
+        _settings = store.Load();
+        _status = engine.Status;
+        Desktop = desktop;
+        Text.Use(_settings.Language);
+        Languages =
+        [
+            new LanguageChoice(null, Text.Get("LanguageAuto")),
+            new LanguageChoice("zh-Hans", Text.Get("LanguageChinese")),
+            new LanguageChoice("en", Text.Get("LanguageEnglish")),
+        ];
+        Picker = new PickerViewModel(this, backend);
+        _saveTimer = new DispatcherTimer(SaveDelay, DispatcherPriority.Background, (_, _) => SaveNow());
+        _saveTimer.Stop();
+        RebuildSources();
+        RebuildOutputs();
+        _engine.StatusChanged += OnStatusChanged;
+        _engine.Apply(_settings);
+    }
+
+    /// <summary>The window has to be built again in another language.</summary>
+    public event Action? LanguageChanged;
+
+    public IDesktop Desktop { get; }
+    public PickerViewModel Picker { get; }
+    public ObservableCollection<SourceViewModel> Sources { get; } = [];
+    public bool HasNoSources => Sources.Count == 0;
+
+    internal IReadOnlyList<SourceSettings> CurrentSources => _settings.Sources;
+    internal IReadOnlyList<AudioDevice> Devices => _status.Devices;
+
+    // The cable
+
+    public bool NeedsSetup => _status.Cable == CableState.NotInstalled;
+    public bool ShowsMixer => !NeedsSetup;
+    public bool ShowsDefaultOutputWarning => _status.CableIsDefaultOutput;
+    public string MicrophoneName => _status.CableOutput?.Name ?? "CABLE Output";
+    public bool IsLive => _status.Cable == CableState.Running && !IsMuted;
+    public bool HasFailed => _status.Cable == CableState.Failed;
+
+    public string MixStatusText => _status.Cable switch
+    {
+        CableState.Failed => Text.Get("MixFailed"),
+        CableState.Running => Text.Get(IsMuted ? "MixMuted" : "MixLive"),
+        _ => Text.Get("MixStarting"),
+    };
+
+    // The mix
+
+    [ObservableProperty]
+    public partial double Level { get; private set; }
+
+    public bool IsMuted => _settings.Muted;
+    public string MuteLabel => Text.Get(IsMuted ? "Unmute" : "Mute");
+    public string VolumeText => $"{_settings.Volume}%";
+
+    public double Volume
+    {
+        get => _settings.Volume;
+        set => Change(_settings with { Volume = Loudness.Clamp((int)Math.Round(value)) });
+    }
+
+    // Listening
+
+    [ObservableProperty]
+    public partial IReadOnlyList<OutputChoice> Outputs { get; private set; } = [];
+
+    public bool MonitorEnabled
+    {
+        get => _settings.Monitor.Enabled;
+        set => Change(_settings with { Monitor = _settings.Monitor with { Enabled = value } });
+    }
+
+    public double MonitorVolume
+    {
+        get => _settings.Monitor.Volume;
+        set => Change(_settings with
+        {
+            Monitor = _settings.Monitor with { Volume = Loudness.Clamp((int)Math.Round(value)) },
+        });
+    }
+
+    public OutputChoice? MonitorOutput
+    {
+        get => Outputs.FirstOrDefault(output => output.Id == _settings.Monitor.DeviceId) ?? Outputs.FirstOrDefault();
+        set
+        {
+            // The list reports null for a moment while it is replaced.
+            if (value is not null) Change(_settings with { Monitor = _settings.Monitor with { DeviceId = value.Id } });
+        }
+    }
+
+    public string? MonitorProblem => !MonitorEnabled ? null : _status.Monitor.State switch
+    {
+        SourceState.WouldLoop => Text.Get("MonitorLoop"),
+        SourceState.Failed => Text.Get("MonitorFailed"),
+        _ => null,
+    };
+
+    // Settings
+
+    public IReadOnlyList<LanguageChoice> Languages { get; }
+
+    public LanguageChoice Language
+    {
+        get => Languages.FirstOrDefault(language => language.Code == _settings.Language) ?? Languages[0];
+        set
+        {
+            if (value is null || value.Code == _settings.Language) return;
+            Change(_settings with { Language = value.Code });
+            Text.Use(value.Code);
+            LanguageChanged?.Invoke();
+        }
+    }
+
+    public bool StartsAtLogin
+    {
+        get => Desktop.StartsAtLogin;
+        set
+        {
+            Desktop.StartsAtLogin = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string Version { get; } = $"Rill {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
+
+    public void Dispose()
+    {
+        _engine.StatusChanged -= OnStatusChanged;
+        if (_saveTimer.IsEnabled) SaveNow();
+    }
+
+    /// <summary>Moves the meters. Called about 30 times a second while the window is visible.</summary>
+    public void UpdateLevels()
+    {
+        Level = Next(Level, _engine.TakeMixLevel());
+        foreach (SourceViewModel source in Sources)
+        {
+            source.ShowLevel(Next(source.Level, _engine.TakeSourceLevel(source.Settings.Id)));
+        }
+
+        static double Next(double shown, float peak) => Math.Max(Loudness.ToMeter(peak), Math.Max(0, shown - MeterFall));
+    }
+
+    internal void Add(PickerItem item)
+    {
+        if (item.IconPng is not null) _icons.Save(item.Source.Target!, item.IconPng);
+        Change(_settings with { Sources = [.. _settings.Sources, item.Source] });
+        RebuildSources();
+    }
+
+    internal void Remove(SourceViewModel source)
+    {
+        Change(_settings with { Sources = [.. _settings.Sources.Where(other => other.Id != source.Settings.Id)] });
+        RebuildSources();
+    }
+
+    internal void SourcesChanged() =>
+        Change(_settings with { Sources = [.. Sources.Select(source => source.Settings)] });
+
+    [RelayCommand]
+    private void ToggleMute() => Change(_settings with { Muted = !_settings.Muted });
+
+    [RelayCommand]
+    private void OpenDownloadPage() => Desktop.Open(DownloadPage);
+
+    [RelayCommand]
+    private void OpenSoundSettings() => Desktop.Open(SoundSettings);
+
+    private void Change(RillSettings settings)
+    {
+        if (settings == _settings) return;
+        _settings = settings;
+        _engine.Apply(settings);
+        _saveTimer.Stop();
+        _saveTimer.Start();
+        NotifyAll();
+    }
+
+    private void SaveNow()
+    {
+        _saveTimer.Stop();
+        try
+        {
+            _store.Save(_settings);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The next change tries again.
+        }
+    }
+
+    private void OnStatusChanged(EngineStatus status) => Dispatcher.UIThread.Post(() => ShowStatus(status));
+
+    private void ShowStatus(EngineStatus status)
+    {
+        bool devicesChanged = !status.Devices.SequenceEqual(_status.Devices);
+        _status = status;
+        if (devicesChanged) RebuildOutputs();
+        UpdateSourceStatus();
+        NotifyAll();
+    }
+
+    private void RebuildSources()
+    {
+        Dictionary<Guid, SourceViewModel> existing = Sources.ToDictionary(source => source.Settings.Id);
+        foreach (SourceViewModel gone in Sources.Where(source => _settings.Sources.All(s => s.Id != source.Settings.Id)).ToArray())
+        {
+            Sources.Remove(gone);
+        }
+        foreach (SourceSettings source in _settings.Sources.Where(source => !existing.ContainsKey(source.Id)))
+        {
+            Color color = Palette.Except(Sources.Select(other => other.Color))
+                .FirstOrDefault(Palette[Sources.Count % Palette.Length]);
+            Sources.Add(new SourceViewModel(
+                this, source, color, source.Kind == SourceKind.App ? _icons.Load(source.Target!) : null));
+        }
+        UpdateSourceStatus();
+        OnPropertyChanged(nameof(HasNoSources));
+    }
+
+    private void UpdateSourceStatus()
+    {
+        bool hasApps = _settings.Sources.Any(source => source.Kind == SourceKind.App);
+        foreach (SourceViewModel source in Sources)
+        {
+            source.Update(
+                _status.Sources.GetValueOrDefault(source.Settings.Id),
+                hasApps && source.Settings.Kind == SourceKind.System);
+        }
+    }
+
+    private void RebuildOutputs() => Outputs =
+    [
+        new OutputChoice(null, Text.Get("DefaultOutput")),
+        .. _status.Devices
+            .Where(device => device is { Flow: DeviceFlow.Render, IsVirtualCable: false })
+            .Select(device => new OutputChoice(device.Id, device.Name)),
+    ];
+
+    private void NotifyAll()
+    {
+        OnPropertyChanged(nameof(NeedsSetup));
+        OnPropertyChanged(nameof(ShowsMixer));
+        OnPropertyChanged(nameof(ShowsDefaultOutputWarning));
+        OnPropertyChanged(nameof(MicrophoneName));
+        OnPropertyChanged(nameof(IsLive));
+        OnPropertyChanged(nameof(HasFailed));
+        OnPropertyChanged(nameof(MixStatusText));
+        OnPropertyChanged(nameof(IsMuted));
+        OnPropertyChanged(nameof(MuteLabel));
+        OnPropertyChanged(nameof(Volume));
+        OnPropertyChanged(nameof(VolumeText));
+        OnPropertyChanged(nameof(MonitorEnabled));
+        OnPropertyChanged(nameof(MonitorVolume));
+        OnPropertyChanged(nameof(MonitorOutput));
+        OnPropertyChanged(nameof(MonitorProblem));
+    }
+}
