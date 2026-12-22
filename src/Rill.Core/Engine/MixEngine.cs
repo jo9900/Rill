@@ -119,7 +119,16 @@ public sealed class MixEngine : IDisposable
     {
         while (!_stopping)
         {
-            Reconcile();
+            try
+            {
+                Reconcile();
+            }
+            catch (Exception exception)
+            {
+                // Windows can fail in ways nobody listed, for example while
+                // its audio service restarts. The next round tries again.
+                Journal.Write(exception.ToString());
+            }
             _wake.WaitOne(Interval);
         }
     }

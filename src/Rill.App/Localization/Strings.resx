@@ -27,7 +27,7 @@
   <data name="DefaultOutput" xml:space="preserve"><value>Windows default output</value></data>
   <data name="DefaultInput" xml:space="preserve"><value>Default microphone</value></data>
   <data name="SystemSound" xml:space="preserve"><value>All computer sound</value></data>
-  <data name="SystemSoundHint" xml:space="preserve"><value>Everything you hear, including the other people in a call</value></data>
+  <data name="SystemSoundHint" xml:space="preserve"><value>Everything you hear. In a call, the others would hear their own echo.</value></data>
   <data name="GroupApps" xml:space="preserve"><value>Apps</value></data>
   <data name="GroupInputs" xml:space="preserve"><value>Microphones and inputs</value></data>
   <data name="GroupSystem" xml:space="preserve"><value>Everything</value></data>
