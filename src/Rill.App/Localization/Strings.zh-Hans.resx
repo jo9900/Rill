@@ -27,7 +27,7 @@
   <data name="DefaultOutput" xml:space="preserve"><value>Windows 默认输出</value></data>
   <data name="DefaultInput" xml:space="preserve"><value>默认麦克风</value></data>
   <data name="SystemSound" xml:space="preserve"><value>电脑的全部声音</value></data>
-  <data name="SystemSoundHint" xml:space="preserve"><value>你听到的一切，包括通话里对方的声音</value></data>
+  <data name="SystemSoundHint" xml:space="preserve"><value>你听到的一切。在通话里使用时，对方会听到自己的回声。</value></data>
   <data name="GroupApps" xml:space="preserve"><value>应用</value></data>
   <data name="GroupInputs" xml:space="preserve"><value>麦克风和输入设备</value></data>
   <data name="GroupSystem" xml:space="preserve"><value>全部声音</value></data>
