@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Window
     {
         if (WindowState == WindowState.Minimized) return;
         (DataContext as MainViewModel)?.UpdateLevels();
-        Streams.InvalidateVisual();
+        Streams.Refresh();
     }
 
     private async void OnPickerOpened(object? sender, EventArgs e)
