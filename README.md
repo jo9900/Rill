@@ -28,7 +28,7 @@ Rill mixes your microphone, any app and your computer's sound into one virtual m
 - The mix does not distort when several sources get loud at once.
 - Listen to the mix on your own headphones before anyone else hears it.
 - Close the window and Rill keeps running in the system tray. It can start when you sign in.
-- No account, no internet connection, nothing collected.
+- No ads, no account, no internet connection, nothing collected.
 
 ## On a Mac? Try Auvra
 
