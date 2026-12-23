@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Sources" xml:space="preserve"><value>声音来源</value></data>
+  <data name="Sources" xml:space="preserve"><value>混音</value></data>
   <data name="AddSource" xml:space="preserve"><value>添加来源</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>还没有声音来源</value></data>
   <data name="EmptyText" xml:space="preserve"><value>添加麦克风或应用。</value></data>
@@ -38,7 +38,7 @@
   <data name="StateWaitingApp" xml:space="preserve"><value>等待应用打开</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>设备未连接</value></data>
   <data name="StateDoubled" xml:space="preserve"><value>与已添加的应用重复</value></data>
-  <data name="FaultAccess" xml:space="preserve"><value>Windows 禁止了麦克风访问</value></data>
+  <data name="FaultAccess" xml:space="preserve"><value>被 Windows 禁止</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>设备被其他应用独占</value></data>
   <data name="FaultLost" xml:space="preserve"><value>设备断开，正在重试</value></data>
   <data name="FaultUnsupported" xml:space="preserve"><value>这个版本的 Windows 不支持抓取应用声音</value></data>

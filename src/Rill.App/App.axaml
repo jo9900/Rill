@@ -7,32 +7,78 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="Ground" Color="#EDF2F2" />
+          <SolidColorBrush x:Key="SliderThumbBackground" Color="#6A55F0" />
+          <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#6A55F0" />
+          <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#5544D0" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#EEEBF7" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#EEEBF7" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#EEEBF7" />
+          <SolidColorBrush x:Key="Ground" Color="#F4F2FA" />
+          <SolidColorBrush x:Key="Well" Color="#EEEBF7" />
           <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="Line" Color="#D5DEDF" />
-          <SolidColorBrush x:Key="Ink" Color="#12262C" />
-          <SolidColorBrush x:Key="InkSoft" Color="#50666D" />
-          <SolidColorBrush x:Key="Track" Color="#DBE4E5" />
-          <SolidColorBrush x:Key="Hover" Color="#E6EDEE" />
-          <SolidColorBrush x:Key="Accent" Color="#0C7C6A" />
-          <SolidColorBrush x:Key="AccentHover" Color="#0A6C5C" />
+          <SolidColorBrush x:Key="Line" Color="#DCD8EA" />
+          <SolidColorBrush x:Key="Ink" Color="#1A1726" />
+          <SolidColorBrush x:Key="InkSoft" Color="#5D5873" />
+          <SolidColorBrush x:Key="InkFaint" Color="#857F9C" />
+          <SolidColorBrush x:Key="Track" Color="#DEDAEC" />
+          <SolidColorBrush x:Key="Hover" Color="#E6E1F7" />
+          <SolidColorBrush x:Key="Accent" Color="#6A55F0" />
           <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="Warn" Color="#9A4A00" />
-          <SolidColorBrush x:Key="WarnGround" Color="#FCEBD6" />
+          <SolidColorBrush x:Key="Warn" Color="#A85A0C" />
+          <SolidColorBrush x:Key="WarnGround" Color="#FBEEDD" />
+          <SolidColorBrush x:Key="Thumb" Color="#FFFFFF" />
+          <Color x:Key="AccentColor">#6A55F0</Color>
+          <Color x:Key="PinkColor">#D9488F</Color>
+          <Color x:Key="OrangeColor">#D9781F</Color>
+          <LinearGradientBrush x:Key="CardFill" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#FFFFFF" />
+            <GradientStop Offset="1" Color="#FBFAFE" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="AccentFill" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0" Color="#6A55F0" />
+            <GradientStop Offset="1" Color="#D9488F" />
+          </LinearGradientBrush>
+          <RadialGradientBrush x:Key="GroundGlow" Center="82%,46%" GradientOrigin="82%,46%" RadiusX="70%" RadiusY="80%">
+            <GradientStop Offset="0" Color="#E9E3FB" />
+            <GradientStop Offset="1" Color="#F4F2FA" />
+          </RadialGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="Ground" Color="#0E191D" />
-          <SolidColorBrush x:Key="Card" Color="#17262B" />
-          <SolidColorBrush x:Key="Line" Color="#263A40" />
-          <SolidColorBrush x:Key="Ink" Color="#E9F1F1" />
-          <SolidColorBrush x:Key="InkSoft" Color="#95ABB1" />
-          <SolidColorBrush x:Key="Track" Color="#2A3E44" />
-          <SolidColorBrush x:Key="Hover" Color="#21343A" />
-          <SolidColorBrush x:Key="Accent" Color="#5EE2C4" />
-          <SolidColorBrush x:Key="AccentHover" Color="#83EBD3" />
-          <SolidColorBrush x:Key="OnAccent" Color="#0B2620" />
+          <SolidColorBrush x:Key="SliderThumbBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#E8E4FA" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#120F20" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#120F20" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#120F20" />
+          <SolidColorBrush x:Key="Ground" Color="#0C0A16" />
+          <SolidColorBrush x:Key="Well" Color="#120F20" />
+          <SolidColorBrush x:Key="Card" Color="#1D1930" />
+          <SolidColorBrush x:Key="Line" Color="#2A2640" />
+          <SolidColorBrush x:Key="Ink" Color="#F1EEFF" />
+          <SolidColorBrush x:Key="InkSoft" Color="#A19DBA" />
+          <SolidColorBrush x:Key="InkFaint" Color="#6F6B88" />
+          <SolidColorBrush x:Key="Track" Color="#2B2742" />
+          <SolidColorBrush x:Key="Hover" Color="#221D38" />
+          <SolidColorBrush x:Key="Accent" Color="#8B7BFF" />
+          <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
           <SolidColorBrush x:Key="Warn" Color="#FFB868" />
-          <SolidColorBrush x:Key="WarnGround" Color="#3A2A17" />
+          <SolidColorBrush x:Key="WarnGround" Color="#2A1E1A" />
+          <SolidColorBrush x:Key="Thumb" Color="#FFFFFF" />
+          <Color x:Key="AccentColor">#8B7BFF</Color>
+          <Color x:Key="PinkColor">#FF74B8</Color>
+          <Color x:Key="OrangeColor">#FF9E45</Color>
+          <LinearGradientBrush x:Key="CardFill" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#1D1930" />
+            <GradientStop Offset="1" Color="#15122A" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="AccentFill" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0" Color="#8B7BFF" />
+            <GradientStop Offset="1" Color="#FF74B8" />
+          </LinearGradientBrush>
+          <RadialGradientBrush x:Key="GroundGlow" Center="82%,46%" GradientOrigin="82%,46%" RadiusX="70%" RadiusY="80%">
+            <GradientStop Offset="0" Color="#1D1638" />
+            <GradientStop Offset="1" Color="#0C0A16" />
+          </RadialGradientBrush>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
       <!-- Outlines from Lucide (ISC license), drawn on a 24 by 24 grid. -->
@@ -55,8 +101,8 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#0C7C6A" />
-        <ColorPaletteResources x:Key="Dark" Accent="#5EE2C4" />
+        <ColorPaletteResources x:Key="Light" Accent="#6A55F0" />
+        <ColorPaletteResources x:Key="Dark" Accent="#8B7BFF" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://Rill/Styles.axaml" />

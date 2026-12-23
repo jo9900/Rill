@@ -116,6 +116,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool ShowsNoOutput => _status.CableIsDefaultOutput && FixOutputs.Count == 0;
     public bool ShowsFixInput => _status.CableIsDefaultInput && HasRealMicrophone;
     public bool CanApplyFix => ShowsFixOutput || ShowsFixInput;
+
+    /// <summary>The way out when Rill cannot make the change itself.</summary>
+    public bool ShowsSoundSettings => !CanApplyFix || FixFailed;
     public bool NeedsFix => ShowsMixer && (_status.CableIsDefaultOutput || ShowsFixInput);
 
     public string MicrophoneName => _status.CableOutput?.Name ?? "CABLE Output";
@@ -268,6 +271,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Journal.Write($"Changing the default device: {exception.Message}");
             FixFailed = true;
         }
+        OnPropertyChanged(nameof(ShowsSoundSettings));
     }
 
     [RelayCommand]
@@ -370,6 +374,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ShowsNoOutput));
         OnPropertyChanged(nameof(ShowsFixInput));
         OnPropertyChanged(nameof(CanApplyFix));
+        OnPropertyChanged(nameof(ShowsSoundSettings));
         OnPropertyChanged(nameof(NeedsFix));
         OnPropertyChanged(nameof(MicrophoneName));
         OnPropertyChanged(nameof(IsLive));
