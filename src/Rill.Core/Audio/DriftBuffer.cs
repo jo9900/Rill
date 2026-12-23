@@ -30,7 +30,9 @@ public sealed class DriftBuffer
     // Beyond this many times the target the buffer is flooded rather than
     // drifting, and the reader jumps back to the target.
     private const int ResyncFactor = 3;
-    private const double WakeAllowanceSeconds = 0.0015;
+    // Threads wake late when the computer is busy. Too little allowance and
+    // the buffer runs dry, which is heard; more only adds delay.
+    private const double WakeAllowanceSeconds = 0.008;
 
     private static readonly float[] Filter = BuildFilter(0.95);
 
@@ -44,6 +46,9 @@ public sealed class DriftBuffer
 
     // Reader-thread state.
     private static long s_breaks;
+
+    // Writer-thread state.
+    private int _riseLeft = FadeFrames;
 
     private bool _primed;
     private int _fadeLeft;
@@ -91,7 +96,30 @@ public sealed class DriftBuffer
         int first = Math.Min(frames, _capacity - offset);
         interleaved[..(first * _channels)].CopyTo(_ring.AsSpan(offset * _channels));
         interleaved[(first * _channels)..(frames * _channels)].CopyTo(_ring);
+        if (_riseLeft > 0) Rise(interleaved, writeIndex, frames);
         Volatile.Write(ref _writeIndex, writeIndex + frames);
+    }
+
+    /// <summary>
+    /// Listening often begins in the middle of a sound, and Windows hands over
+    /// silence until then. The first sound of a stream comes up over a few
+    /// milliseconds, because starting mid-wave is a click.
+    /// </summary>
+    private void Rise(ReadOnlySpan<float> interleaved, long writeIndex, int frames)
+    {
+        int frame = 0;
+        if (_riseLeft == FadeFrames)
+        {
+            int sample = interleaved[..(frames * _channels)].IndexOfAnyExcept(0f);
+            if (sample < 0) return;
+            frame = sample / _channels;
+        }
+        for (; frame < frames && _riseLeft > 0; frame++, _riseLeft--)
+        {
+            float gain = 1f - (float)_riseLeft / FadeFrames;
+            int at = (int)((writeIndex + frame) & (_capacity - 1)) * _channels;
+            for (int channel = 0; channel < _channels; channel++) _ring[at + channel] *= gain;
+        }
     }
 
     /// <summary>
@@ -124,9 +152,10 @@ public sealed class DriftBuffer
         long needed = (long)Math.Ceiling(_position + frames * ratio) + Taps;
         if (available < needed)
         {
-            _primed = false;
+            // Ran dry. What is left goes out fading, so the gap is not a click.
             _integral = 0;
             Interlocked.Increment(ref s_breaks);
+            ReadFading(interleaved);
             return;
         }
         Resample(interleaved, frames, ratio, readIndex);
