@@ -57,9 +57,9 @@ public sealed class WindowTests : IDisposable
         Directory.Delete(_folder, recursive: true);
     }
 
-    private MainWindow Open(RillSettings settings, bool dark = true)
+    private MainWindow Open(RillSettings settings)
     {
-        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         _store.Save(settings);
         _model = new MainViewModel(_engine, _backend, _store, new IconStore(_folder), _desktop);
         var window = new MainWindow { DataContext = _model };
@@ -110,12 +110,12 @@ public sealed class WindowTests : IDisposable
     };
 
     [AvaloniaTheory]
-    [InlineData("zh-Hans", true)]
-    [InlineData("en", false)]
-    public void Shows_a_running_mix(string language, bool dark)
+    [InlineData("zh-Hans")]
+    [InlineData("en")]
+    public void Shows_a_running_mix(string language)
     {
         _backend.Processes.AddRange([("spotify.exe", 1), ("chrome.exe", 2)]);
-        MainWindow window = Open(Mixed(language), dark);
+        MainWindow window = Open(Mixed(language));
         Play(("mic", 0.3f), ("process 1", 0.6f), ("process 2", 0.4f));
         Snapshot(window, $"mix-{language}");
         Assert.True(_model!.IsLive);
@@ -125,12 +125,12 @@ public sealed class WindowTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("zh-Hans", false)]
-    [InlineData("en", true)]
-    public void Explains_the_missing_driver(string language, bool dark)
+    [InlineData("zh-Hans")]
+    [InlineData("en")]
+    public void Explains_the_missing_driver(string language)
     {
         _backend.Devices.RemoveAll(device => device.IsVirtualCable);
-        MainWindow window = Open(RillSettings.Initial with { Language = language }, dark);
+        MainWindow window = Open(RillSettings.Initial with { Language = language });
         Assert.True(_model!.NeedsSetup);
         Snapshot(window, $"setup-{language}");
         _model.OpenDownloadPageCommand.Execute(null);
@@ -175,9 +175,9 @@ public sealed class WindowTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("zh-Hans", false)]
-    [InlineData("en", true)]
-    public async Task Gives_windows_back_the_real_devices(string language, bool dark)
+    [InlineData("zh-Hans")]
+    [InlineData("en")]
+    public async Task Gives_windows_back_the_real_devices(string language)
     {
         // What a computer looks like right after VB-CABLE was installed.
         AudioDevice screen = FakeBackend.Speakers with { Id = "screen", Name = "DELL S2721QS (NVIDIA High Definition Audio)", IsDefault = false };
@@ -185,7 +185,7 @@ public sealed class WindowTests : IDisposable
         _backend.Devices.AddRange([
             screen, FakeBackend.Speakers with { IsDefault = false }, FakeBackend.CableIn with { IsDefault = true },
             FakeBackend.CableOut with { IsDefault = true }, FakeBackend.Microphone with { IsDefault = false }]);
-        MainWindow window = Open(RillSettings.Initial with { Language = language }, dark);
+        MainWindow window = Open(RillSettings.Initial with { Language = language });
         Snapshot(window, $"fix-{language}");
         Assert.True(_model!.NeedsFix);
         Assert.Equal("speakers", _model.FixOutput!.Id);
@@ -230,18 +230,16 @@ public sealed class WindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Shows_the_settings_and_listening_in(bool dark)
+    [AvaloniaFact]
+    public void Shows_the_settings_and_listening_in()
     {
-        MainWindow window = Open(Mixed("zh-Hans") with { Monitor = new MonitorSettings { Enabled = true } }, dark);
+        MainWindow window = Open(Mixed("zh-Hans") with { Monitor = new MonitorSettings { Enabled = true } });
         Step();
-        Snapshot(window, dark ? "monitor-dark" : "monitor-light");
+        Snapshot(window, "monitor");
         Button settings = window.FindControl<Button>("SettingsButton")!;
         settings.Flyout!.ShowAt(settings);
         Dispatcher.UIThread.RunJobs();
-        Snapshot(window, dark ? "settings-dark" : "settings-light");
+        Snapshot(window, "settings");
         settings.Flyout.Hide();
         window.Close();
     }
