@@ -83,8 +83,6 @@
                 </Grid>
                 <TextBlock Classes="soft" Text="{l:Text StartAtLoginHint}" TextWrapping="Wrap" />
               </StackPanel>
-              <Button Content="{l:Text GuideShow}" Command="{Binding ShowGuideCommand}" CornerRadius="8" HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Center" />
               <TextBlock Classes="soft" Text="{Binding Version}" />
             </StackPanel>
           </Flyout>
@@ -117,30 +115,6 @@
             <Button Content="{l:Text OpenSoundSettings}" Command="{Binding OpenSoundSettingsCommand}" CornerRadius="8" />
           </StackPanel>
         </StackPanel>
-      </Border>
-
-      <!-- What to do, for someone who has never used a virtual microphone -->
-      <Border Classes="card" Padding="18,14" Margin="0,0,0,12" IsVisible="{Binding ShowsGuide}">
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="8">
-            <TextBlock Classes="heading" Text="{l:Text GuideTitle}" />
-            <Grid ColumnDefinitions="24,*">
-              <TextBlock Text="1" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Column="1" Text="{l:Text Guide1}" TextWrapping="Wrap" />
-            </Grid>
-            <Grid ColumnDefinitions="24,*">
-              <TextBlock Text="2" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Column="1" Text="{l:Text Guide2}" TextWrapping="Wrap" />
-            </Grid>
-            <Grid ColumnDefinitions="24,*">
-              <TextBlock Text="3" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Column="1" Text="{l:Text Guide3}" TextWrapping="Wrap" />
-            </Grid>
-            <TextBlock Classes="soft" Text="{l:Text Guide4}" TextWrapping="Wrap" Margin="24,0,0,0" />
-          </StackPanel>
-          <Button Grid.Column="1" Content="{l:Text GuideDismiss}" Command="{Binding DismissGuideCommand}" CornerRadius="8"
-                  VerticalAlignment="Top" Margin="14,0,0,0" />
-        </Grid>
       </Border>
     </StackPanel>
 
@@ -246,7 +220,6 @@
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding MonitorEnabled}" OnContent="" OffContent="" MinWidth="0"
                               AutomationProperties.Name="{l:Text Monitor}" />
               </Grid>
-              <TextBlock Classes="soft" Text="{l:Text MonitorHint}" TextWrapping="Wrap" IsVisible="{Binding !MonitorEnabled}" />
               <StackPanel Spacing="6" IsVisible="{Binding MonitorEnabled}">
                 <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding MonitorOutput}" HorizontalAlignment="Stretch" CornerRadius="8"
                           DisplayMemberBinding="{Binding Name, DataType=vm:OutputChoice}" AutomationProperties.Name="{l:Text Monitor}" />
@@ -294,6 +267,5 @@
       </StackPanel>
     </ScrollViewer>
 
-    <TextBlock Grid.Row="3" Classes="soft" Text="{l:Text CloseHint}" Margin="0,12,0,0" />
   </Grid>
 </Window>

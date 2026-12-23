@@ -118,8 +118,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool CanApplyFix => ShowsFixOutput || ShowsFixInput;
     public bool NeedsFix => ShowsMixer && (_status.CableIsDefaultOutput || ShowsFixInput);
 
-    /// <summary>One thing at a time: the explanation waits until the devices are right.</summary>
-    public bool ShowsGuide => ShowsMixer && !NeedsFix && !_settings.GuideDismissed;
     public string MicrophoneName => _status.CableOutput?.Name ?? "CABLE Output";
     public bool IsLive => _status.Cable == CableState.Running && !IsMuted;
     public bool HasFailed => _status.Cable == CableState.Failed;
@@ -251,12 +249,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void ToggleMute() => Change(_settings with { Muted = !_settings.Muted });
 
     [RelayCommand]
-    private void DismissGuide() => Change(_settings with { GuideDismissed = true });
-
-    [RelayCommand]
-    private void ShowGuide() => Change(_settings with { GuideDismissed = false });
-
-    [RelayCommand]
     private async Task FixDefaults()
     {
         string?[] devices = [ShowsFixOutput ? FixOutput?.Id : null, ShowsFixInput ? FixInput?.Id : null];
@@ -379,7 +371,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ShowsFixInput));
         OnPropertyChanged(nameof(CanApplyFix));
         OnPropertyChanged(nameof(NeedsFix));
-        OnPropertyChanged(nameof(ShowsGuide));
         OnPropertyChanged(nameof(MicrophoneName));
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(HasFailed));

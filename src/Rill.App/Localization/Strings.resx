@@ -7,9 +7,9 @@
   <data name="Sources" xml:space="preserve"><value>Sources</value></data>
   <data name="AddSource" xml:space="preserve"><value>Add source</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Nothing in the mix yet</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>Add a microphone or an app, and it plays into your virtual microphone.</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Add a microphone or an app.</value></data>
   <data name="VirtualMic" xml:space="preserve"><value>Virtual microphone</value></data>
-  <data name="PickInApps" xml:space="preserve"><value>In your meeting or streaming app, choose this microphone:</value></data>
+  <data name="PickInApps" xml:space="preserve"><value>Pick this microphone in other apps</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy name</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="Volume" xml:space="preserve"><value>Volume</value></data>
@@ -20,8 +20,7 @@
   <data name="MixFailed" xml:space="preserve"><value>Can't reach the virtual cable</value></data>
   <data name="MixStarting" xml:space="preserve"><value>Starting</value></data>
   <data name="Monitor" xml:space="preserve"><value>Listen to the mix</value></data>
-  <data name="MonitorHint" xml:space="preserve"><value>Play what others hear on your own headphones. Apps you added will sound twice, because they keep playing normally.</value></data>
-  <data name="MonitorLoop" xml:space="preserve"><value>This output is the virtual cable. Pick your headphones or speakers.</value></data>
+  <data name="MonitorLoop" xml:space="preserve"><value>Pick headphones or speakers</value></data>
   <data name="MonitorFailed" xml:space="preserve"><value>Can't play on this device</value></data>
   <data name="DefaultOutput" xml:space="preserve"><value>Windows default output</value></data>
   <data name="DefaultInput" xml:space="preserve"><value>Default microphone</value></data>
@@ -38,7 +37,7 @@
   <data name="StateStarting" xml:space="preserve"><value>Starting</value></data>
   <data name="StateWaitingApp" xml:space="preserve"><value>Waiting for the app to open</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>Device not connected</value></data>
-  <data name="StateDoubled" xml:space="preserve"><value>Already includes the apps you added, so they play twice</value></data>
+  <data name="StateDoubled" xml:space="preserve"><value>Plays twice with the apps you added</value></data>
   <data name="FaultAccess" xml:space="preserve"><value>Windows blocks microphone access</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>Another app has this device to itself</value></data>
   <data name="FaultLost" xml:space="preserve"><value>Lost the device, trying again</value></data>
@@ -53,37 +52,29 @@
   <data name="LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>Start when I sign in</value></data>
   <data name="StartAtLoginHint" xml:space="preserve"><value>Rill starts in the notification area without a window.</value></data>
-  <data name="CloseHint" xml:space="preserve"><value>Closing the window keeps Rill running in the notification area.</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>One driver to install</value></data>
   <data name="SetupText" xml:space="preserve"><value>Rill plays into VB-CABLE, a free virtual sound card by VB-Audio. Windows needs it once.</value></data>
   <data name="SetupStep1" xml:space="preserve"><value>Download VB-CABLE from its official site</value></data>
   <data name="SetupStep2" xml:space="preserve"><value>Extract the zip, then run VBCABLE_Setup_x64 as administrator and choose Install Driver</value></data>
   <data name="SetupStep3" xml:space="preserve"><value>Restart if the installer asks you to</value></data>
   <data name="SetupDownload" xml:space="preserve"><value>Open download page</value></data>
-  <data name="SetupWaiting" xml:space="preserve"><value>Looking for VB-CABLE. This page closes by itself once it is there.</value></data>
+  <data name="SetupWaiting" xml:space="preserve"><value>Waiting for VB-CABLE…</value></data>
   <data name="SetupDonation" xml:space="preserve"><value>VB-CABLE is donationware by VB-Audio. If it helps you, consider supporting them.</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Open Rill</value></data>
   <data name="TrayMute" xml:space="preserve"><value>Mute the virtual microphone</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit Rill</value></data>
-  <data name="FixTitle" xml:space="preserve"><value>First, give Windows back your own devices</value></data>
-  <data name="FixText" xml:space="preserve"><value>Installing VB-CABLE made Windows use it in place of your speakers or microphone. Until that is undone you may hear nothing, and others may not hear you.</value></data>
-  <data name="FixOutputLabel" xml:space="preserve"><value>I listen with</value></data>
-  <data name="FixInputLabel" xml:space="preserve"><value>I speak into</value></data>
+  <data name="FixTitle" xml:space="preserve"><value>Windows switched to the virtual cable</value></data>
+  <data name="FixText" xml:space="preserve"><value>Pick your own devices to switch back.</value></data>
+  <data name="FixOutputLabel" xml:space="preserve"><value>Speakers</value></data>
+  <data name="FixInputLabel" xml:space="preserve"><value>Microphone</value></data>
   <data name="FixApply" xml:space="preserve"><value>Switch back</value></data>
-  <data name="FixNoOutput" xml:space="preserve"><value>No speakers or headphones found. Connect them, and they show up here.</value></data>
-  <data name="FixFailed" xml:space="preserve"><value>That didn't work. Please choose them in the Windows sound settings.</value></data>
-  <data name="StateNoMic" xml:space="preserve"><value>No microphone found. It joins by itself once you connect one.</value></data>
-  <data name="GuideTitle" xml:space="preserve"><value>How it works</value></data>
-  <data name="Guide1" xml:space="preserve"><value>Click "Add source" and pick the apps others should hear, such as music or a game. Your microphone is already in.</value></data>
-  <data name="Guide2" xml:space="preserve"><value>In your meeting, streaming or voice chat app, open its microphone setting and choose the name shown on the right.</value></data>
-  <data name="Guide3" xml:space="preserve"><value>Others now hear your microphone and those apps together. Keep Rill running while you use it.</value></data>
-  <data name="GuideDismiss" xml:space="preserve"><value>Got it</value></data>
-  <data name="GuideShow" xml:space="preserve"><value>Show how it works</value></data>
-  <data name="StateLoop" xml:space="preserve"><value>Waiting for the microphone to be switched back above</value></data>
-  <data name="MixLive" xml:space="preserve"><value>Sending sound</value></data>
-  <data name="MixQuiet" xml:space="preserve"><value>Ready, no sound right now</value></data>
-  <data name="StateLive" xml:space="preserve"><value>Sound is coming in</value></data>
-  <data name="StateQuiet" xml:space="preserve"><value>Connected, silent right now</value></data>
-  <data name="StateQuietApp" xml:space="preserve"><value>Connected, but this app is not playing anything right now</value></data>
-  <data name="Guide4" xml:space="preserve"><value>Check: when a source makes sound, its bar here moves. If the bar moves and the other app hears nothing, that app has the wrong microphone selected.</value></data>
+  <data name="FixNoOutput" xml:space="preserve"><value>No speakers or headphones found</value></data>
+  <data name="FixFailed" xml:space="preserve"><value>Could not switch. Use the Windows sound settings.</value></data>
+  <data name="StateNoMic" xml:space="preserve"><value>No microphone found</value></data>
+  <data name="StateLoop" xml:space="preserve"><value>Waiting for the switch above</value></data>
+  <data name="MixLive" xml:space="preserve"><value>Live</value></data>
+  <data name="MixQuiet" xml:space="preserve"><value>Silent</value></data>
+  <data name="StateLive" xml:space="preserve"><value>Sound</value></data>
+  <data name="StateQuiet" xml:space="preserve"><value>Silent</value></data>
+  <data name="StateQuietApp" xml:space="preserve"><value>Silent</value></data>
 </root>
