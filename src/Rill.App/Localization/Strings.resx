@@ -16,7 +16,6 @@
   <data name="Mute" xml:space="preserve"><value>Mute</value></data>
   <data name="Unmute" xml:space="preserve"><value>Unmute</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
-  <data name="MixLive" xml:space="preserve"><value>Live</value></data>
   <data name="MixMuted" xml:space="preserve"><value>Muted</value></data>
   <data name="MixFailed" xml:space="preserve"><value>Can't reach the virtual cable</value></data>
   <data name="MixStarting" xml:space="preserve"><value>Starting</value></data>
@@ -35,7 +34,6 @@
   <data name="Playing" xml:space="preserve"><value>Playing</value></data>
   <data name="Added" xml:space="preserve"><value>Added</value></data>
   <data name="NoMatches" xml:space="preserve"><value>No matches. Open the app first, then look again.</value></data>
-  <data name="StateLive" xml:space="preserve"><value>In the mix</value></data>
   <data name="StateMuted" xml:space="preserve"><value>Muted</value></data>
   <data name="StateStarting" xml:space="preserve"><value>Starting</value></data>
   <data name="StateWaitingApp" xml:space="preserve"><value>Waiting for the app to open</value></data>
@@ -82,4 +80,10 @@
   <data name="GuideDismiss" xml:space="preserve"><value>Got it</value></data>
   <data name="GuideShow" xml:space="preserve"><value>Show how it works</value></data>
   <data name="StateLoop" xml:space="preserve"><value>Waiting for the microphone to be switched back above</value></data>
+  <data name="MixLive" xml:space="preserve"><value>Sending sound</value></data>
+  <data name="MixQuiet" xml:space="preserve"><value>Ready. Nothing is making sound right now</value></data>
+  <data name="StateLive" xml:space="preserve"><value>Sound is coming in</value></data>
+  <data name="StateQuiet" xml:space="preserve"><value>Connected, silent right now</value></data>
+  <data name="StateQuietApp" xml:space="preserve"><value>Connected, but this app is not playing anything right now</value></data>
+  <data name="Guide4" xml:space="preserve"><value>Check: when a source makes sound, its bar here moves. If the bar moves and the other app hears nothing, that app has the wrong microphone selected.</value></data>
 </root>
