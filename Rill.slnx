@@ -9,5 +9,6 @@
     <Project Path="tests/Rill.Core.Tests/Rill.Core.Tests.csproj" />
     <Project Path="tests/Rill.EndToEnd/Rill.EndToEnd.csproj" />
     <Project Path="tests/Rill.Tone/Rill.Tone.csproj" />
+    <Project Path="tests/Rill.Web/Rill.Web.csproj" />
   </Folder>
 </Solution>
