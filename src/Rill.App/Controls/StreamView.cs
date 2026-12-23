@@ -21,6 +21,36 @@ public sealed class StreamView : Control
     /// <summary>What the streams flow into.</summary>
     public Control? Mouth { get; set; }
 
+    private int _drawn;
+
+    /// <summary>Draws again only when a stream would look different, so a quiet window costs nothing.</summary>
+    public void Refresh()
+    {
+        int look = Look();
+        if (look == _drawn) return;
+        _drawn = look;
+        InvalidateVisual();
+    }
+
+    private int Look()
+    {
+        var look = new HashCode();
+        if (Cards is null || Mouth is null) return 0;
+        look.Add(Mouth.TranslatePoint(default, this));
+        look.Add(Mouth.Bounds.Height);
+        look.Add(Bounds.Size);
+        for (int i = 0; i < Cards.ItemCount; i++)
+        {
+            if (Cards.ContainerFromIndex(i) is not { DataContext: SourceViewModel source } card) continue;
+            look.Add(card.TranslatePoint(default, this));
+            look.Add(card.Bounds.Size);
+            look.Add(source.IsLive);
+            look.Add(source.IsMuted);
+            look.Add(source.Level);
+        }
+        return look.ToHashCode();
+    }
+
     public override void Render(DrawingContext context)
     {
         if (Cards is null || Mouth is null || Mouth.TranslatePoint(new Point(0, Mouth.Bounds.Height / 2), this) is not { } mouth) return;
