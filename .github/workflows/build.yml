@@ -1,12 +1,15 @@
 name: Build
 
-# Windows minutes count double on a private repository, so this runs only when
-# someone starts it.
+# Runs only when someone with write access starts it, never for a pull request.
 on:
   workflow_dispatch:
     inputs:
       soak:
         description: Also listen for clicks for a few minutes
+        type: boolean
+        default: false
+      release:
+        description: Draft a release with the installer
         type: boolean
         default: false
 
@@ -95,3 +98,33 @@ jobs:
             artifacts/Rill-Setup-*.exe
             artifacts/pictures
           retention-days: 14
+
+  # Puts the installer and its SHA-256 on a draft release. Someone still has to
+  # read the draft and publish it by hand.
+  release:
+    if: ${{ inputs.release }}
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Draft the release
+        run: |
+          gh run download "${{ github.run_id }}" --name rill --dir out
+          cd out
+          setup=$(ls Rill-Setup-*.exe)
+          version=${setup#Rill-Setup-}
+          version=${version%.exe}
+          sha256sum "$setup" > "$setup.sha256"
+          cat "$setup.sha256"
+          {
+            echo "Windows 11 (x64). The installer is not code-signed, so SmartScreen asks before running it."
+            echo
+            echo "SHA-256: \`$(cut -d' ' -f1 "$setup.sha256")\`"
+          } > notes.md
+          gh release create "v$version" "$setup" "$setup.sha256" --draft --target "${{ github.sha }}" --title "Rill $version" --notes-file notes.md
