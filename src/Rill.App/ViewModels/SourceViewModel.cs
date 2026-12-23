@@ -64,7 +64,8 @@ public sealed partial class SourceViewModel : ObservableObject
             Text.Get(Settings.Kind == SourceKind.App ? "StateWaitingApp" : "StateWaitingDevice"),
         _ when IsMuted => Text.Get("StateMuted"),
         _ when _doubled => Text.Get("StateDoubled"),
-        { State: SourceState.Running } => Text.Get("StateLive"),
+        { State: SourceState.Running } => Text.Get(
+            HasSound ? "StateLive" : Settings.Kind == SourceKind.App ? "StateQuietApp" : "StateQuiet"),
         _ => Text.Get("StateStarting"),
     };
 
@@ -94,7 +95,17 @@ public sealed partial class SourceViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    internal void ShowLevel(double level) => Level = level;
+    /// <summary>True while sound arrives, so a silent source can say that it is silent.</summary>
+    public bool HasSound { get; private set; }
+
+    internal void ShowLevel(double level)
+    {
+        Level = level;
+        if (HasSound == level > 0) return;
+        HasSound = level > 0;
+        OnPropertyChanged(nameof(HasSound));
+        OnPropertyChanged(nameof(StatusText));
+    }
 
     [RelayCommand]
     private void ToggleMute() => Change(Settings with { Muted = !Settings.Muted });
