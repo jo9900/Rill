@@ -230,6 +230,22 @@ public sealed class WindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Shows_the_settings_and_listening_in(bool dark)
+    {
+        MainWindow window = Open(Mixed("zh-Hans") with { Monitor = new MonitorSettings { Enabled = true } }, dark);
+        Step();
+        Snapshot(window, dark ? "monitor-dark" : "monitor-light");
+        Button settings = window.FindControl<Button>("SettingsButton")!;
+        settings.Flyout!.ShowAt(settings);
+        Dispatcher.UIThread.RunJobs();
+        Snapshot(window, dark ? "settings-dark" : "settings-light");
+        settings.Flyout.Hide();
+        window.Close();
+    }
+
     [AvaloniaFact]
     public async Task Adds_a_source_from_the_picker()
     {
