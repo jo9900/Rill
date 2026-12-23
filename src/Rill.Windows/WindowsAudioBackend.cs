@@ -43,17 +43,44 @@ public sealed class WindowsAudioBackend : IAudioBackend
             }
             foreach (IMMDevice device in ActiveEndpoints(enumerator, flow))
             {
-                // A device can vanish while the list is being read.
-                if (device.GetId(out string id) < 0 || device.OpenPropertyStore(ReadAccess, out IPropertyStore store) < 0) continue;
-                devices.Add(new AudioDevice(
-                    id,
-                    ReadString(store, PropertyKey.FriendlyName),
-                    ReadString(store, PropertyKey.AdapterName),
-                    flow == EDataFlow.Render ? DeviceFlow.Render : DeviceFlow.Capture,
-                    id == defaultId));
+                if (Describe(device, flow, defaultId) is { } described) devices.Add(described);
             }
         }
         return devices;
+    }
+
+    public void SetDefaultDevice(string deviceId)
+    {
+        AudioDevice device = GetDevices().FirstOrDefault(d => d.Id == deviceId)
+            ?? throw new AudioBackendException(AudioFault.DeviceLost, "The device is gone");
+        EDataFlow flow = device.Flow == DeviceFlow.Render ? EDataFlow.Render : EDataFlow.Capture;
+        try
+        {
+            var policy = (IPolicyConfig)new PolicyConfigClient();
+            Check(policy.SetDefaultEndpoint(deviceId, ERole.Console), "SetDefaultEndpoint");
+            Check(policy.SetDefaultEndpoint(deviceId, ERole.Multimedia), "SetDefaultEndpoint");
+
+            // Someone may have picked a headset for calls on purpose.
+            bool callsUseCable = CreateEnumerator().GetDefaultAudioEndpoint(flow, ERole.Communications, out IMMDevice calls) >= 0
+                && Describe(calls, flow, null) is { IsVirtualCable: true };
+            if (callsUseCable) Check(policy.SetDefaultEndpoint(deviceId, ERole.Communications), "SetDefaultEndpoint");
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            throw new AudioBackendException(AudioFault.Unsupported, exception.Message);
+        }
+    }
+
+    private static AudioDevice? Describe(IMMDevice device, EDataFlow flow, string? defaultId)
+    {
+        // A device can vanish while it is being read.
+        if (device.GetId(out string id) < 0 || device.OpenPropertyStore(ReadAccess, out IPropertyStore store) < 0) return null;
+        return new AudioDevice(
+            id,
+            ReadString(store, PropertyKey.FriendlyName),
+            ReadString(store, PropertyKey.AdapterName),
+            flow == EDataFlow.Render ? DeviceFlow.Render : DeviceFlow.Capture,
+            id == defaultId);
     }
 
     public IReadOnlyList<AudioApp> GetApps()

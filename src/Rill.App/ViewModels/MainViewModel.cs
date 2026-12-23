@@ -13,6 +13,9 @@ namespace Rill.App.ViewModels;
 /// <summary>An output that can play the mix. A null id follows the Windows default.</summary>
 public sealed record OutputChoice(string? Id, string Name);
 
+/// <summary>A real device that Windows could use by default.</summary>
+public sealed record DeviceChoice(string Id, string Name);
+
 /// <summary>A language of the interface. A null code follows Windows.</summary>
 public sealed record LanguageChoice(string? Code, string Name);
 
@@ -35,12 +38,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly SettingsStore _store;
     private readonly IconStore _icons;
     private readonly DispatcherTimer _saveTimer;
+    private readonly IAudioBackend _backend;
     private RillSettings _settings;
     private EngineStatus _status;
+    private string? _fixOutputId;
+    private string? _fixInputId;
 
     public MainViewModel(MixEngine engine, IAudioBackend backend, SettingsStore store, IconStore icons, IDesktop desktop)
     {
         _engine = engine;
+        _backend = backend;
         _store = store;
         _icons = icons;
         _settings = store.Load();
@@ -77,7 +84,42 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool NeedsSetup => _status.Cable == CableState.NotInstalled;
     public bool ShowsMixer => !NeedsSetup;
-    public bool ShowsDefaultOutputWarning => _status.CableIsDefaultOutput;
+    // Windows uses the cable in place of the user's own devices
+
+    // Names that suggest something people listen with, ahead of screens and the like.
+    private static readonly string[] ListeningWords =
+        ["speaker", "headphone", "headset", "earphone", "\u626C\u58F0\u5668", "\u8033\u673A", "\u97F3\u7BB1"];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DeviceChoice> FixOutputs { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DeviceChoice> FixInputs { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial bool FixFailed { get; private set; }
+
+    public DeviceChoice? FixOutput
+    {
+        get => FixOutputs.FirstOrDefault(choice => choice.Id == _fixOutputId) ?? FixOutputs.FirstOrDefault();
+        set => _fixOutputId = value?.Id ?? _fixOutputId;
+    }
+
+    public DeviceChoice? FixInput
+    {
+        get => FixInputs.FirstOrDefault(choice => choice.Id == _fixInputId) ?? FixInputs.FirstOrDefault();
+        set => _fixInputId = value?.Id ?? _fixInputId;
+    }
+
+    public bool HasRealMicrophone => FixInputs.Count > 0;
+    public bool ShowsFixOutput => _status.CableIsDefaultOutput && FixOutputs.Count > 0;
+    public bool ShowsNoOutput => _status.CableIsDefaultOutput && FixOutputs.Count == 0;
+    public bool ShowsFixInput => _status.CableIsDefaultInput && HasRealMicrophone;
+    public bool CanApplyFix => ShowsFixOutput || ShowsFixInput;
+    public bool NeedsFix => ShowsMixer && (_status.CableIsDefaultOutput || ShowsFixInput);
+
+    /// <summary>One thing at a time: the explanation waits until the devices are right.</summary>
+    public bool ShowsGuide => ShowsMixer && !NeedsFix && !_settings.GuideDismissed;
     public string MicrophoneName => _status.CableOutput?.Name ?? "CABLE Output";
     public bool IsLive => _status.Cable == CableState.Running && !IsMuted;
     public bool HasFailed => _status.Cable == CableState.Failed;
@@ -207,6 +249,34 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void ToggleMute() => Change(_settings with { Muted = !_settings.Muted });
 
     [RelayCommand]
+    private void DismissGuide() => Change(_settings with { GuideDismissed = true });
+
+    [RelayCommand]
+    private void ShowGuide() => Change(_settings with { GuideDismissed = false });
+
+    [RelayCommand]
+    private async Task FixDefaults()
+    {
+        string?[] devices = [ShowsFixOutput ? FixOutput?.Id : null, ShowsFixInput ? FixInput?.Id : null];
+        try
+        {
+            await Task.Run(() =>
+            {
+                foreach (string? device in devices)
+                {
+                    if (device is not null) _backend.SetDefaultDevice(device);
+                }
+            });
+            FixFailed = false;
+        }
+        catch (AudioBackendException exception)
+        {
+            Journal.Write($"Changing the default device: {exception.Message}");
+            FixFailed = true;
+        }
+    }
+
+    [RelayCommand]
     private void OpenDownloadPage() => Desktop.Open(DownloadPage);
 
     [RelayCommand]
@@ -275,19 +345,39 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void RebuildOutputs() => Outputs =
-    [
-        new OutputChoice(null, Text.Get("DefaultOutput")),
-        .. _status.Devices
-            .Where(device => device is { Flow: DeviceFlow.Render, IsVirtualCable: false })
-            .Select(device => new OutputChoice(device.Id, device.Name)),
-    ];
+    private void RebuildOutputs()
+    {
+        AudioDevice[] real = [.. _status.Devices.Where(device => !device.IsVirtualCable)];
+        Outputs =
+        [
+            new OutputChoice(null, Text.Get("DefaultOutput")),
+            .. real.Where(device => device.Flow == DeviceFlow.Render).Select(device => new OutputChoice(device.Id, device.Name)),
+        ];
+        FixOutputs =
+        [
+            .. real.Where(device => device.Flow == DeviceFlow.Render)
+                .OrderByDescending(device => ListeningWords.Any(word => device.Name.Contains(word, StringComparison.OrdinalIgnoreCase)))
+                .Select(device => new DeviceChoice(device.Id, device.Name)),
+        ];
+        FixInputs =
+        [
+            .. real.Where(device => device.Flow == DeviceFlow.Capture).Select(device => new DeviceChoice(device.Id, device.Name)),
+        ];
+    }
 
     private void NotifyAll()
     {
         OnPropertyChanged(nameof(NeedsSetup));
         OnPropertyChanged(nameof(ShowsMixer));
-        OnPropertyChanged(nameof(ShowsDefaultOutputWarning));
+        OnPropertyChanged(nameof(FixOutput));
+        OnPropertyChanged(nameof(FixInput));
+        OnPropertyChanged(nameof(HasRealMicrophone));
+        OnPropertyChanged(nameof(ShowsFixOutput));
+        OnPropertyChanged(nameof(ShowsNoOutput));
+        OnPropertyChanged(nameof(ShowsFixInput));
+        OnPropertyChanged(nameof(CanApplyFix));
+        OnPropertyChanged(nameof(NeedsFix));
+        OnPropertyChanged(nameof(ShowsGuide));
         OnPropertyChanged(nameof(MicrophoneName));
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(HasFailed));

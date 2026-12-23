@@ -158,6 +158,13 @@ public sealed class EngineTests : IDisposable
         _backend.Devices.Add(FakeBackend.CableIn with { IsDefault = true });
         _backend.RaiseDevicesChanged();
         Assert.True(Step().CableIsDefaultOutput);
+        Assert.False(Step().CableIsDefaultInput);
+
+        _backend.SetDefaultDevice(FakeBackend.Speakers.Id);
+        _backend.SetDefaultDevice(FakeBackend.CableOut.Id);
+        EngineStatus status = Step();
+        Assert.False(status.CableIsDefaultOutput);
+        Assert.True(status.CableIsDefaultInput);
     }
 
     [Fact]
