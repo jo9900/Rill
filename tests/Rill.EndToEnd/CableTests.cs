@@ -186,4 +186,23 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         StopTone(tone);
         Assert.Equal(0, peak);
     }
+
+    [Fact]
+    public void Changes_the_default_device()
+    {
+        // The test machine has no devices but the cable's, which has two for playing.
+        AudioDevice[] outputs = [.. _backend.GetDevices().Where(device => device.Flow == DeviceFlow.Render)];
+        AudioDevice before = outputs.Single(device => device.IsDefault);
+        AudioDevice other = outputs.FirstOrDefault(device => !device.IsDefault) ?? before;
+        try
+        {
+            _backend.SetDefaultDevice(other.Id);
+            Assert.Equal(other.Id, _backend.GetDevices().Single(d => d is { Flow: DeviceFlow.Render, IsDefault: true }).Id);
+        }
+        finally
+        {
+            _backend.SetDefaultDevice(before.Id);
+        }
+        Assert.Equal(before.Id, _backend.GetDevices().Single(d => d is { Flow: DeviceFlow.Render, IsDefault: true }).Id);
+    }
 }
