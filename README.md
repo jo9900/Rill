@@ -41,7 +41,7 @@ Rill mixes your microphone, any app and your computer's sound into one virtual m
 
 ## On a Mac? Try Auvra
 
-[Auvra](https://auvra.jetstreamlabs.app/) is Rill's bigger sibling for macOS, also from Jetstream Labs. It does what Rill does and a good deal more: several virtual devices at once, an EQ, compressor and noise gate on every source, Audio Unit plug-ins, free channel routing, recording straight to a file, and scenes you switch from the menu bar.
+[Auvra](https://auvra.jetstreamlabs.app/) is Rill's bigger sibling for macOS, also from Jetstream Labs. It supports several virtual devices at once, an EQ, compressor and noise gate on every source, Audio Unit plug-ins, free channel routing, recording straight to a file, and scenes you switch from the menu bar.
 
 ![The Auvra window on macOS](docs/auvra.png)
 

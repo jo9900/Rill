@@ -41,7 +41,7 @@ Rill 把麦克风、应用声音和电脑声音混成一路，变成一个虚拟
 
 ## 用 Mac？试试 Auvra
 
-[Auvra](https://auvra.jetstreamlabs.app/zh/) 是 Rill 在 macOS 上的完整版，同样出自 Jetstream Labs。Rill 能做的它都能做，还多出不少：同时建多个虚拟设备，每个来源都有均衡器、压缩器和噪声门，支持 Audio Unit 插件，通道可以随意连线，能直接录成文件，还能在菜单栏里一键切换场景。
+[Auvra](https://auvra.jetstreamlabs.app/zh/) 是 Rill 在 macOS 上的完整版，同样出自 Jetstream Labs。支持同时建多个虚拟设备，每个来源都有均衡器、压缩器和噪声门，支持 Audio Unit 插件，通道可以随意连线，能直接录成文件，还能在菜单栏里一键切换场景。
 
 ![macOS 上的 Auvra 窗口](docs/auvra.zh-Hans.png)
 
