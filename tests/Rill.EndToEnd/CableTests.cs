@@ -138,7 +138,9 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             // This machine has no other output, so the tone also reaches the
             // cable directly. Both are the same steady sine: whatever their
             // phase, the sum is louder than the direct one and never varies.
+            long breaks = DriftBuffer.Breaks;
             float[] heard = Record(20);
+            log.WriteLine($"buffers ran dry or over {DriftBuffer.Breaks - breaks} times");
             (double low, double high) = Range(heard);
             log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
 

@@ -40,6 +40,8 @@ public sealed class DriftBuffer
     private long _readIndex;
 
     // Reader-thread state.
+    private static long s_breaks;
+
     private bool _primed;
     private double _position;
     private double _smoothedFill;
@@ -57,6 +59,12 @@ public sealed class DriftBuffer
         _capacity = (int)BitOperations.RoundUpToPowerOf2((uint)((_targetFill + Taps) * (ResyncFactor + 1)));
         _ring = new float[_capacity * channels];
     }
+
+    /// <summary>
+    /// How often any buffer ran dry or was flooded since the program started.
+    /// Each time is a gap or a jump that a listener can hear.
+    /// </summary>
+    public static long Breaks => Interlocked.Read(ref s_breaks);
 
     public int FillFrames => (int)(Volatile.Read(ref _writeIndex) - Volatile.Read(ref _readIndex));
 
@@ -97,6 +105,7 @@ public sealed class DriftBuffer
         if (!_primed || flooded)
         {
             if (available < _targetFill) return;
+            if (flooded && _primed) Interlocked.Increment(ref s_breaks);
             // Start, or restart, exactly one target's worth behind the writer.
             readIndex += available - _targetFill;
             Volatile.Write(ref _readIndex, readIndex);
@@ -112,6 +121,7 @@ public sealed class DriftBuffer
         {
             _primed = false;
             _integral = 0;
+            Interlocked.Increment(ref s_breaks);
             return;
         }
         Resample(interleaved, frames, ratio, readIndex);
