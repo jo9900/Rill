@@ -262,6 +262,21 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             }
             foreach (AudioApp app in _backend.GetApps().Where(app => app.IsPlaying)) log.WriteLine($"playing: {app.Executable} ({app.Name})");
 
+            Dictionary<int, bool> sessions = WindowsAudioBackend.GetSessions();
+            foreach (ProcessInfo process in processes.Values.Where(p => p.Executable is WebApp or "msedgewebview2.exe"))
+            {
+                float peak = 0;
+                using (_backend.CaptureProcess(process.Id, block =>
+                {
+                    foreach (float sample in block) peak = Math.Max(peak, Math.Abs(sample));
+                }))
+                {
+                    Thread.Sleep(700);
+                }
+                string session = sessions.TryGetValue(process.Id, out bool active) ? (active ? "active session" : "idle session") : "no session";
+                log.WriteLine($"listening to {process.Id} alone: peak {peak:F4}, {session}");
+            }
+
             engine.Apply(new RillSettings { Sources = [source] });
             engine.Start();
             WaitFor(() => engine.Status.Sources.GetValueOrDefault(source.Id).State == SourceState.Running);
