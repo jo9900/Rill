@@ -7,9 +7,9 @@
   <data name="Sources" xml:space="preserve"><value>声音来源</value></data>
   <data name="AddSource" xml:space="preserve"><value>添加来源</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>还没有声音来源</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>添加麦克风或应用，它的声音就会流进虚拟麦克风。</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>添加麦克风或应用。</value></data>
   <data name="VirtualMic" xml:space="preserve"><value>虚拟麦克风</value></data>
-  <data name="PickInApps" xml:space="preserve"><value>在会议或直播软件里，把麦克风选成：</value></data>
+  <data name="PickInApps" xml:space="preserve"><value>在其他软件里选这个麦克风</value></data>
   <data name="Copy" xml:space="preserve"><value>复制名称</value></data>
   <data name="Copied" xml:space="preserve"><value>已复制</value></data>
   <data name="Volume" xml:space="preserve"><value>音量</value></data>
@@ -20,8 +20,7 @@
   <data name="MixFailed" xml:space="preserve"><value>无法使用虚拟声卡</value></data>
   <data name="MixStarting" xml:space="preserve"><value>正在启动</value></data>
   <data name="Monitor" xml:space="preserve"><value>监听混音</value></data>
-  <data name="MonitorHint" xml:space="preserve"><value>用自己的耳机听对方听到的声音。已添加的应用会听到两遍，因为它们本身也在播放。</value></data>
-  <data name="MonitorLoop" xml:space="preserve"><value>当前输出就是虚拟声卡，请改选耳机或音箱。</value></data>
+  <data name="MonitorLoop" xml:space="preserve"><value>请改选耳机或音箱</value></data>
   <data name="MonitorFailed" xml:space="preserve"><value>无法在这个设备上播放</value></data>
   <data name="DefaultOutput" xml:space="preserve"><value>Windows 默认输出</value></data>
   <data name="DefaultInput" xml:space="preserve"><value>默认麦克风</value></data>
@@ -38,7 +37,7 @@
   <data name="StateStarting" xml:space="preserve"><value>正在启动</value></data>
   <data name="StateWaitingApp" xml:space="preserve"><value>等待应用打开</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>设备未连接</value></data>
-  <data name="StateDoubled" xml:space="preserve"><value>已经包含你单独添加的应用，它们会重复</value></data>
+  <data name="StateDoubled" xml:space="preserve"><value>与已添加的应用重复</value></data>
   <data name="FaultAccess" xml:space="preserve"><value>Windows 禁止了麦克风访问</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>设备被其他应用独占</value></data>
   <data name="FaultLost" xml:space="preserve"><value>设备断开，正在重试</value></data>
@@ -53,37 +52,29 @@
   <data name="LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>登录时自动启动</value></data>
   <data name="StartAtLoginHint" xml:space="preserve"><value>启动后只在通知区域运行，不弹出窗口。</value></data>
-  <data name="CloseHint" xml:space="preserve"><value>关闭窗口后，Rill 会继续在通知区域运行。</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>还差一个驱动</value></data>
   <data name="SetupText" xml:space="preserve"><value>Rill 把声音送进 VB-CABLE，这是 VB-Audio 出品的免费虚拟声卡。只需要安装一次。</value></data>
   <data name="SetupStep1" xml:space="preserve"><value>从官网下载 VB-CABLE</value></data>
   <data name="SetupStep2" xml:space="preserve"><value>解压后，以管理员身份运行 VBCABLE_Setup_x64，点击 Install Driver</value></data>
   <data name="SetupStep3" xml:space="preserve"><value>如果安装程序要求，重启电脑</value></data>
   <data name="SetupDownload" xml:space="preserve"><value>打开下载页面</value></data>
-  <data name="SetupWaiting" xml:space="preserve"><value>正在等待 VB-CABLE，装好后这个页面会自动关闭。</value></data>
+  <data name="SetupWaiting" xml:space="preserve"><value>正在等待 VB-CABLE…</value></data>
   <data name="SetupDonation" xml:space="preserve"><value>VB-CABLE 是 VB-Audio 的捐赠软件，觉得好用可以支持他们。</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>打开 Rill</value></data>
   <data name="TrayMute" xml:space="preserve"><value>虚拟麦克风静音</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>退出 Rill</value></data>
-  <data name="FixTitle" xml:space="preserve"><value>先把 Windows 的声音设备改回来</value></data>
-  <data name="FixText" xml:space="preserve"><value>安装 VB-CABLE 时，Windows 把它当成了你的扬声器或麦克风。不改回来的话，你可能听不到声音，别人也听不到你。</value></data>
-  <data name="FixOutputLabel" xml:space="preserve"><value>我用它听声音</value></data>
-  <data name="FixInputLabel" xml:space="preserve"><value>我用它说话</value></data>
-  <data name="FixApply" xml:space="preserve"><value>帮我改回来</value></data>
-  <data name="FixNoOutput" xml:space="preserve"><value>没有找到扬声器或耳机。接上之后这里会出现。</value></data>
-  <data name="FixFailed" xml:space="preserve"><value>没能自动改回，请在 Windows 声音设置里手动选择。</value></data>
-  <data name="StateNoMic" xml:space="preserve"><value>没有找到麦克风，接上后会自动接入。</value></data>
-  <data name="GuideTitle" xml:space="preserve"><value>怎么用</value></data>
-  <data name="Guide1" xml:space="preserve"><value>点“添加来源”，选要让对方听到的应用，比如音乐或游戏。你的麦克风已经加好了。</value></data>
-  <data name="Guide2" xml:space="preserve"><value>打开会议、直播或语音软件的麦克风设置，选右边显示的那个名字。</value></data>
-  <data name="Guide3" xml:space="preserve"><value>对方就能同时听到你的麦克风和这些应用的声音。使用期间让 Rill 保持运行。</value></data>
-  <data name="GuideDismiss" xml:space="preserve"><value>知道了</value></data>
-  <data name="GuideShow" xml:space="preserve"><value>显示使用说明</value></data>
-  <data name="StateLoop" xml:space="preserve"><value>等上面把麦克风改回来</value></data>
-  <data name="MixLive" xml:space="preserve"><value>正在输出声音</value></data>
-  <data name="MixQuiet" xml:space="preserve"><value>已就绪，现在没有声音</value></data>
-  <data name="StateLive" xml:space="preserve"><value>有声音，已传给虚拟麦克风</value></data>
-  <data name="StateQuiet" xml:space="preserve"><value>已接入，现在没有声音</value></data>
-  <data name="StateQuietApp" xml:space="preserve"><value>已接入，但这个应用现在没有出声</value></data>
-  <data name="Guide4" xml:space="preserve"><value>自查：来源出声时，这里的音量条会动。条在动但对方软件没声音，说明那边的麦克风没选对。</value></data>
+  <data name="FixTitle" xml:space="preserve"><value>Windows 的声音设备被改了</value></data>
+  <data name="FixText" xml:space="preserve"><value>选回你自己的设备。</value></data>
+  <data name="FixOutputLabel" xml:space="preserve"><value>听声音</value></data>
+  <data name="FixInputLabel" xml:space="preserve"><value>说话</value></data>
+  <data name="FixApply" xml:space="preserve"><value>改回来</value></data>
+  <data name="FixNoOutput" xml:space="preserve"><value>没有找到扬声器或耳机</value></data>
+  <data name="FixFailed" xml:space="preserve"><value>没能改回，请用 Windows 声音设置。</value></data>
+  <data name="StateNoMic" xml:space="preserve"><value>没有找到麦克风</value></data>
+  <data name="StateLoop" xml:space="preserve"><value>等上面改回来</value></data>
+  <data name="MixLive" xml:space="preserve"><value>正在输出</value></data>
+  <data name="MixQuiet" xml:space="preserve"><value>没有声音</value></data>
+  <data name="StateLive" xml:space="preserve"><value>有声音</value></data>
+  <data name="StateQuiet" xml:space="preserve"><value>没有声音</value></data>
+  <data name="StateQuietApp" xml:space="preserve"><value>没有声音</value></data>
 </root>

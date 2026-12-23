@@ -51,9 +51,6 @@ public sealed record RillSettings
     /// <summary>The virtual cable's output device, or null to pick the first one found.</summary>
     public string? CableId { get; init; }
 
-    /// <summary>True once the user has put away the short explanation of how Rill works.</summary>
-    public bool GuideDismissed { get; init; }
-
     /// <summary>A culture name, or null to follow Windows.</summary>
     public string? Language { get; init; }
 

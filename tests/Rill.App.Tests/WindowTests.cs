@@ -167,7 +167,6 @@ public sealed class WindowTests : IDisposable
         });
         Assert.All([0, 1, 3], i => Assert.True(_model!.Sources[i].NeedsAttention));
         Assert.True(_model!.NeedsFix);
-        Assert.False(_model.ShowsGuide);
         Assert.NotNull(_model.MonitorProblem);
         Snapshot(window, $"problems-{language}");
         _model.Sources[1].FixCommand.Execute(null);
@@ -196,13 +195,10 @@ public sealed class WindowTests : IDisposable
         await _model.FixDefaultsCommand.ExecuteAsync(null);
         Step();
         Assert.False(_model.NeedsFix);
-        Assert.True(_model.ShowsGuide);
         Assert.True(_model.Sources[0].IsLive);
         Assert.Equal(["speakers", "mic"], _backend.Devices.Where(device => device.IsDefault).Select(device => device.Id));
-        Snapshot(window, $"guide-{language}");
+        Snapshot(window, $"fixed-{language}");
 
-        _model.DismissGuideCommand.Execute(null);
-        Assert.False(_model.ShowsGuide);
         window.Close();
     }
 
@@ -230,7 +226,7 @@ public sealed class WindowTests : IDisposable
         _backend.Devices.Add(FakeBackend.CableOut with { IsDefault = true });
         MainWindow window = Open(RillSettings.Initial with { Language = "en" });
         Assert.False(_model!.NeedsFix);
-        Assert.StartsWith("No microphone found", _model.Sources[0].StatusText);
+        Assert.Equal("No microphone found", _model.Sources[0].StatusText);
         window.Close();
     }
 
