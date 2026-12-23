@@ -144,6 +144,7 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             long breaks = DriftBuffer.Breaks;
             float[] heard = Record(20);
             log.WriteLine($"buffers ran dry or over {DriftBuffer.Breaks - breaks} times");
+            log.WriteLine($"Rill lost audio (sources, cable) {engine.Glitches}");
             (double low, double high) = Range(heard);
             log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
 
@@ -207,6 +208,7 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         // machine holds the audio threads up, and is listed, not failed on:
         // the test is after clicks that nothing explains.
         var dry = new List<double>();
+        var lates = new List<Tap>();
 
         var watcher = new Thread(() =>
         {
@@ -255,7 +257,19 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
                 changes.Add(clock.Elapsed.TotalSeconds);
                 Note("Rill starts mixing the app");
                 engine.Apply(new RillSettings { Sources = [source] });
-                Thread.Sleep(TimeSpan.FromSeconds(mixed));
+
+                // A second recorder that starts while the mix is running, as
+                // a streaming program does. A jump that only it hears is its
+                // own start; one that both hear is in the sound itself.
+                Thread.Sleep(1500);
+                var late = new Tap((mixed + 5) * AudioFormat.SampleRate, clock, skipSeconds: 0.25);
+                lates.Add(late);
+                Note($"recorder {round + 1} opens");
+                using (_backend.CaptureDevice(CableOutput.Id, late.Take))
+                {
+                    Thread.Sleep(TimeSpan.FromSeconds(mixed) - TimeSpan.FromMilliseconds(2000));
+                }
+                Thread.Sleep(500);
                 changes.Add(clock.Elapsed.TotalSeconds);
                 Note("Rill stops mixing the app");
                 engine.Apply(new RillSettings());
@@ -281,11 +295,30 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         {
             Note($"{(Expected(at) ? "change" : Dry(at) ? "gap" : "JUMP")} in microphone, size {size:F4}", at);
         }
+        int lateJumps = 0;
+        for (int i = 0; i < lates.Count; i++)
+        {
+            foreach ((double at, double size) in lates[i].Jumps())
+            {
+                lateJumps += Dry(at) ? 0 : 1;
+                Note($"{(Dry(at) ? "gap" : "JUMP")} in recorder {i + 1}, {at - lates[i].StartedAt:F2}s after it opened, size {size:F4}", at);
+                Note($"    recorder {i + 1} around it: {lates[i].Around(at)}", at);
+                Note($"    microphone around it: {heard.Around(at)}", at);
+                Note($"    app around it:        {app.Around(at)}", at);
+            }
+        }
+        foreach ((double at, _) in heard.Jumps().Where(jump => !Expected(jump.At)))
+        {
+            Note($"    microphone around it: {heard.Around(at)}", at);
+            Note($"    app around it:        {app.Around(at)}", at);
+        }
         log.WriteLine($"app: {app.Summary()}");
+        log.WriteLine($"late recorders: {string.Join("; ", lates.Select(late => late.Summary()))}");
         log.WriteLine($"microphone: {heard.Summary()}");
         foreach (string line in events.OrderBy(line => line, StringComparer.Ordinal)) log.WriteLine(line);
 
         Assert.DoesNotContain(heard.Jumps(), jump => !Expected(jump.At) && !Dry(jump.At));
+        Assert.Equal(0, lateJumps);
     }
 
     /// <summary>
@@ -293,8 +326,27 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
     /// being one. Each sample of a sine follows from the two before it, so a
     /// lost, repeated or shifted stretch stands out however small it is.
     /// </summary>
-    private sealed class Tap(int capacity, Stopwatch clock)
+    private sealed class Tap(int capacity, Stopwatch clock, double skipSeconds = 0.5)
     {
+        // The first moments belong to the devices starting up.
+        private readonly int _skip = (int)(skipSeconds * AudioFormat.SampleRate);
+
+        public double StartedAt => _startedAt;
+
+        /// <summary>Loudness of each 2 ms around a moment, to see what a jump looks like.</summary>
+        public string Around(double at)
+        {
+            const int step = AudioFormat.SampleRate / 500;
+            int middle = (int)((at - _startedAt) * AudioFormat.SampleRate);
+            var parts = new List<string>();
+            for (int start = middle - 15 * step; start < middle + 25 * step; start += step)
+            {
+                if (start < 0 || start + step > _count) continue;
+                parts.Add(Rms(_samples.AsSpan(start, step)).ToString("F2"));
+            }
+            return string.Join(' ', parts);
+        }
+
         private static readonly double Turn = 2 * Math.Cos(2 * Math.PI * 440 / AudioFormat.SampleRate);
         private readonly float[] _samples = new float[capacity];
         private int _count;
@@ -308,9 +360,7 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
 
         private IEnumerable<(int At, double Size)> Find()
         {
-            // The first half second belongs to the devices starting up.
-            int quietUntil = AudioFormat.SampleRate / 2;
-            for (int i = quietUntil; i < _count; i++)
+            for (int i = Math.Max(2, _skip); i < _count; i++)
             {
                 double off = Math.Abs(_samples[i] - Turn * _samples[i - 1] + _samples[i - 2]);
                 if (off < 0.004) continue;
@@ -332,7 +382,7 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         public string Summary()
         {
             double worst = 0, sum = 0;
-            for (int i = AudioFormat.SampleRate / 2; i < _count; i++)
+            for (int i = Math.Max(2, _skip); i < _count; i++)
             {
                 worst = Math.Max(worst, Math.Abs(_samples[i] - Turn * _samples[i - 1] + _samples[i - 2]));
                 sum += _samples[i] * _samples[i];
