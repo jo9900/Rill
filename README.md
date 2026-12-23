@@ -16,7 +16,7 @@ Rill mixes your microphone, any app and your computer's sound into one virtual m
 
 ## Three steps
 
-1. Install Rill. The first time it opens, it walks you through installing the free VB-CABLE driver.
+1. Install Rill. The first time it opens, it walks you through installing the free VB-CABLE driver. If Windows shows a warning, see [Before you install](#before-you-install).
 2. Click "Add source" and pick a microphone, an app, or everything the computer plays.
 3. In OBS, Discord or wherever you need it, choose `CABLE Output (VB-Audio Virtual Cable)` as the microphone.
 
@@ -30,6 +30,14 @@ Rill mixes your microphone, any app and your computer's sound into one virtual m
 - Close the window and Rill keeps running in the system tray. It can start when you sign in.
 - No account, no internet connection, nothing collected.
 
+## On a Mac? Try Auvra
+
+[Auvra](https://auvra.jetstreamlabs.app/) is Rill's bigger sibling for macOS, also from Jetstream Labs. It supports several virtual devices at once, an EQ, compressor and noise gate on every source, Audio Unit plug-ins, free channel routing, recording straight to a file, and scenes you switch from the menu bar.
+
+![The Auvra window on macOS](docs/auvra.png)
+
+The free edition never expires and gives you two devices with two sources each, with every feature included. The full edition is a one-time purchase. Auvra needs macOS 14.4 or later.
+
 ## Before you install
 
 - Rill needs Windows 11 (64-bit). It installs for your user account only and does not ask for an administrator password.
@@ -38,14 +46,6 @@ Rill mixes your microphone, any app and your computer's sound into one virtual m
 - An app you capture still plays through your speakers. Windows offers no way to silence it while it is being captured.
 - There is one virtual microphone.
 - Installing VB-CABLE can make it the default output or microphone in Windows. Rill notices and switches back with one click.
-
-## On a Mac? Try Auvra
-
-[Auvra](https://auvra.jetstreamlabs.app/) is Rill's bigger sibling for macOS, also from Jetstream Labs. It supports several virtual devices at once, an EQ, compressor and noise gate on every source, Audio Unit plug-ins, free channel routing, recording straight to a file, and scenes you switch from the menu bar.
-
-![The Auvra window on macOS](docs/auvra.png)
-
-The free edition never expires and gives you two devices with two sources each, with every feature included. The full edition is a one-time purchase. Auvra needs macOS 14.4 or later.
 
 ## For developers
 

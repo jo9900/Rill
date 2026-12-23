@@ -16,7 +16,7 @@ Rill 把麦克风、应用声音和电脑声音混成一路，变成一个虚拟
 
 ## 三步用起来
 
-1. 安装 Rill。第一次打开时，它会带你装好免费的 VB-CABLE 驱动。
+1. 安装 Rill。第一次打开时，它会带你装好免费的 VB-CABLE 驱动。如果 Windows 弹出警告，看[安装前了解一下](#安装前了解一下)。
 2. 点“添加来源”，选麦克风、某个应用，或者电脑的全部声音。
 3. 在 OBS、Discord 等软件里，把麦克风选成 `CABLE Output (VB-Audio Virtual Cable)`。
 
@@ -30,6 +30,14 @@ Rill 把麦克风、应用声音和电脑声音混成一路，变成一个虚拟
 - 关掉窗口后 Rill 会留在任务栏右下角继续运行，也可以设成开机登录后自动启动。
 - 不用注册，不联网，不收集任何数据。
 
+## 用 Mac？试试 Auvra
+
+[Auvra](https://auvra.jetstreamlabs.app/zh/) 是 Rill 在 macOS 上的完整版，同样出自 Jetstream Labs。支持同时建多个虚拟设备，每个来源都有均衡器、压缩器和噪声门，支持 Audio Unit 插件，通道可以随意连线，能直接录成文件，还能在菜单栏里一键切换场景。
+
+![macOS 上的 Auvra 窗口](docs/auvra.zh-Hans.png)
+
+免费版不限时间，可以建 2 个设备，每个设备 2 个来源，全部功能都能用。完整版一次买断。需要 macOS 14.4 或更高版本。
+
 ## 安装前了解一下
 
 - 需要 Windows 11（64 位）。安装时不需要管理员密码。
@@ -38,14 +46,6 @@ Rill 把麦克风、应用声音和电脑声音混成一路，变成一个虚拟
 - 被抓取的应用仍然会从音箱出声。Windows 没有提供抓取时静音的办法。
 - 只有一个虚拟麦克风。
 - 装完 VB-CABLE，它可能变成 Windows 的默认输出或默认麦克风。Rill 发现后可以一键改回来。
-
-## 用 Mac？试试 Auvra
-
-[Auvra](https://auvra.jetstreamlabs.app/zh/) 是 Rill 在 macOS 上的完整版，同样出自 Jetstream Labs。支持同时建多个虚拟设备，每个来源都有均衡器、压缩器和噪声门，支持 Audio Unit 插件，通道可以随意连线，能直接录成文件，还能在菜单栏里一键切换场景。
-
-![macOS 上的 Auvra 窗口](docs/auvra.zh-Hans.png)
-
-免费版不限时间，可以建 2 个设备，每个设备 2 个来源，全部功能都能用。完整版一次买断。需要 macOS 14.4 或更高版本。
 
 ## 给开发者
 
