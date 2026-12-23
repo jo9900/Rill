@@ -49,3 +49,5 @@ dotnet publish src/Rill.App -c Release -r win-x64 --self-contained -o artifacts/
 ## 许可
 
 版权所有 2026 Jetstream Labs。Rill 以 [Apache License 2.0](LICENSE) 发布。它包含的第三方软件列在 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。VB-CABLE 是 VB-Audio 的独立软件，适用它自己的条款。
+
+如果 Rill 帮到了你，欢迎点个 Star，让更多人看到它。

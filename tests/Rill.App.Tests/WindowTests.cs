@@ -236,16 +236,20 @@ public sealed class WindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact]
-    public void Shows_the_settings_and_listening_in()
+    [AvaloniaTheory]
+    [InlineData("zh-Hans")]
+    [InlineData("en")]
+    public void Shows_the_settings_and_listening_in(string language)
     {
-        MainWindow window = Open(Mixed("zh-Hans") with { Monitor = new MonitorSettings { Enabled = true } });
+        MainWindow window = Open(Mixed(language) with { Monitor = new MonitorSettings { Enabled = true } });
         Step();
-        Snapshot(window, "monitor");
+        Snapshot(window, $"monitor-{language}");
         Button settings = window.FindControl<Button>("SettingsButton")!;
         settings.Flyout!.ShowAt(settings);
         Dispatcher.UIThread.RunJobs();
-        Snapshot(window, "settings");
+        Snapshot(window, $"settings-{language}");
+        _model!.OpenRepositoryCommand.Execute(null);
+        Assert.Equal(["https://github.com/jo9900/Rill"], _desktop.Opened);
         settings.Flyout.Hide();
         window.Close();
     }

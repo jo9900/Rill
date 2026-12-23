@@ -52,6 +52,7 @@
   <data name="LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>登录时自动启动</value></data>
   <data name="StartAtLoginHint" xml:space="preserve"><value>启动后只在通知区域运行，不弹出窗口。</value></data>
+  <data name="StarOnGitHub" xml:space="preserve"><value>去 GitHub 点个 Star</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>还差一个驱动</value></data>
   <data name="SetupText" xml:space="preserve"><value>Rill 把声音送进 VB-CABLE，这是 VB-Audio 出品的免费虚拟声卡。只需要安装一次。</value></data>
   <data name="SetupStep1" xml:space="preserve"><value>从官网下载 VB-CABLE</value></data>

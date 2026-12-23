@@ -52,6 +52,7 @@
   <data name="LanguageChinese" xml:space="preserve"><value>简体中文</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>Start when I sign in</value></data>
   <data name="StartAtLoginHint" xml:space="preserve"><value>Rill starts in the notification area without a window.</value></data>
+  <data name="StarOnGitHub" xml:space="preserve"><value>Star on GitHub</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>One driver to install</value></data>
   <data name="SetupText" xml:space="preserve"><value>Rill plays into VB-CABLE, a free virtual sound card by VB-Audio. Windows needs it once.</value></data>
   <data name="SetupStep1" xml:space="preserve"><value>Download VB-CABLE from its official site</value></data>
