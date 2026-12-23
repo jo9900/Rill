@@ -38,7 +38,7 @@
   <data name="StateWaitingApp" xml:space="preserve"><value>等待应用打开</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>设备未连接</value></data>
   <data name="StateDoubled" xml:space="preserve"><value>与已添加的应用重复</value></data>
-  <data name="FaultAccess" xml:space="preserve"><value>被 Windows 禁止</value></data>
+  <data name="FaultAccess" xml:space="preserve"><value>被禁止</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>设备被其他应用独占</value></data>
   <data name="FaultLost" xml:space="preserve"><value>设备断开，正在重试</value></data>
   <data name="FaultUnsupported" xml:space="preserve"><value>这个版本的 Windows 不支持抓取应用声音</value></data>
