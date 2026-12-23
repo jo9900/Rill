@@ -15,6 +15,9 @@ internal sealed class StreamSlot(TimeProvider time) : IDisposable
     public AudioFault Fault { get; private set; }
     public bool IsRunning => _stream is not null;
 
+    /// <summary>Audio the open stream has lost.</summary>
+    public long Glitches => _stream?.Glitches ?? 0;
+
     /// <returns>True when a new stream was opened.</returns>
     public bool Ensure(string key, Func<IAudioStream> open)
     {
