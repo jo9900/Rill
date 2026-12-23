@@ -144,6 +144,62 @@ public class AudioTests
         Assert.True(monitor.FillFrames > 0);
     }
 
+    /// <summary>The largest change from one frame to the next; a click is a large one.</summary>
+    private static float LargestStep(float[] output) =>
+        Enumerable.Range(1, output.Length / AudioFormat.Channels - 1)
+            .Max(frame => Math.Abs(output[frame * AudioFormat.Channels] - output[(frame - 1) * AudioFormat.Channels]));
+
+    [Fact]
+    public void Sound_comes_up_gently_when_a_source_starts()
+    {
+        var bus = new MixBus();
+        var input = new DriftBuffer(AudioFormat.Channels, 600);
+        var channel = new MixChannel();
+        channel.SetInputs([input]);
+        channel.Gain.Target = 1;
+        bus.SetChannels([channel]);
+        var output = new float[Block * AudioFormat.Channels];
+        for (int i = 0; i < 10; i++) bus.Render(output);
+
+        float largest = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            float before = output[^AudioFormat.Channels];
+            input.Write(Constant(0.5f));
+            bus.Render(output);
+            largest = Math.Max(largest, Math.Max(LargestStep(output), Math.Abs(output[0] - before)));
+        }
+        Assert.Equal(0.5f, output[^1], 0.001f);
+        Assert.True(largest < 0.01f, $"Jumped by {largest}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sound_goes_down_gently_when_a_source_leaves(bool wholeSource)
+    {
+        var bus = new MixBus();
+        var input = new DriftBuffer(AudioFormat.Channels, 600);
+        var channel = new MixChannel();
+        channel.SetInputs([input]);
+        channel.Gain.Target = 1;
+        bus.SetChannels([channel]);
+        var output = new float[Block * AudioFormat.Channels];
+        for (int i = 0; i < 20; i++) { input.Write(Constant(0.5f)); bus.Render(output); }
+        Assert.Equal(0.5f, output[^1], 0.001f);
+
+        channel.SetInputs([]);
+        if (wholeSource) bus.SetChannels([]);
+        float before = output[^AudioFormat.Channels];
+        bus.Render(output);
+        float largest = Math.Max(LargestStep(output), Math.Abs(output[0] - before));
+        Assert.True(largest < 0.01f, $"Jumped by {largest}, starts {output[0]}, middle {output[Block]}");
+        Assert.Equal(0, output[^1]);
+
+        bus.Render(output);
+        Assert.All(output, sample => Assert.Equal(0, sample));
+    }
+
     [Fact]
     public void Rendering_does_not_allocate()
     {

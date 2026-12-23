@@ -17,6 +17,9 @@ public sealed class DriftBuffer
     /// <summary>Frames the filter reads beyond the ones a block consumes.</summary>
     public const int Taps = 32;
 
+    /// <summary>How long sound takes to come up after a start or a break: 5 ms at 48 kHz.</summary>
+    public const int FadeFrames = 240;
+
     private const int Phases = 512;
     private const double MaxCorrection = 0.005;
     private const double ProportionalGain = 0.004;
@@ -43,6 +46,7 @@ public sealed class DriftBuffer
     private static long s_breaks;
 
     private bool _primed;
+    private int _fadeLeft;
     private double _position;
     private double _smoothedFill;
     private double _integral;
@@ -113,6 +117,7 @@ public sealed class DriftBuffer
             _position = 0;
             _smoothedFill = _targetFill;
             _primed = true;
+            _fadeLeft = FadeFrames;
         }
 
         double ratio = ControlledRatio(available);
@@ -125,6 +130,40 @@ public sealed class DriftBuffer
             return;
         }
         Resample(interleaved, frames, ratio, readIndex);
+        if (_fadeLeft > 0) FadeIn(interleaved, frames);
+    }
+
+    /// <summary>
+    /// Reader. The last read from a buffer that is going away: whatever is
+    /// left, up to one block, fading to nothing. Silence once it has faded.
+    /// </summary>
+    public void ReadFading(Span<float> interleaved)
+    {
+        interleaved.Clear();
+        if (!_primed) return;
+        _primed = false;
+
+        long readIndex = _readIndex;
+        long available = Volatile.Read(ref _writeIndex) - readIndex;
+        int frames = (int)Math.Min(interleaved.Length / _channels, available - Taps - 1);
+        if (frames <= 0) return;
+        Span<float> used = interleaved[..(frames * _channels)];
+        Resample(used, frames, 1, readIndex);
+        for (int frame = 0; frame < frames; frame++)
+        {
+            float gain = 1f - (frame + 1f) / frames;
+            for (int channel = 0; channel < _channels; channel++) used[frame * _channels + channel] *= gain;
+        }
+    }
+
+    /// <summary>Sound that starts mid-wave is a click, so it comes up over a few milliseconds.</summary>
+    private void FadeIn(Span<float> interleaved, int frames)
+    {
+        for (int frame = 0; frame < frames && _fadeLeft > 0; frame++, _fadeLeft--)
+        {
+            float gain = 1f - (float)_fadeLeft / FadeFrames;
+            for (int channel = 0; channel < _channels; channel++) interleaved[frame * _channels + channel] *= gain;
+        }
     }
 
     private double ControlledRatio(long available)
