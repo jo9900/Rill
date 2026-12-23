@@ -64,6 +64,18 @@ public sealed class MixEngine : IDisposable
     /// <summary>Loudest sample of the mix since the last call, as linear amplitude.</summary>
     public float TakeMixLevel() => _bus.Meter.Take();
 
+    /// <summary>
+    /// Audio lost so far by the streams that are open now: on the way in, and
+    /// on the way out to the cable. For finding out where a click came from.
+    /// </summary>
+    public (long Sources, long Cable) Glitches
+    {
+        get
+        {
+            lock (_sources) return (_sources.Values.Sum(source => source.Glitches), _cable.Glitches);
+        }
+    }
+
     public float TakeSourceLevel(Guid id) =>
         _sources.TryGetValue(id, out SourceRuntime? source) ? source.Channel.Meter.Take() : 0;
 
@@ -294,6 +306,7 @@ public sealed class MixEngine : IDisposable
         private readonly Dictionary<string, (StreamSlot Slot, DriftBuffer Buffer)> _streams = [];
 
         public MixChannel Channel { get; } = new();
+        public long Glitches => _streams.Values.Sum(stream => stream.Slot.Glitches);
         public SourceStatus Status { get; set; }
 
         public SourceStatus Run(IReadOnlyList<(string Key, Func<CaptureSink, IAudioStream> Open)> targets, int bufferFrames)

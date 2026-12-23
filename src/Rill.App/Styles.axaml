@@ -17,10 +17,10 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource Card}" />
+    <Setter Property="Background" Value="{DynamicResource CardFill}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="CornerRadius" Value="14" />
   </Style>
 
   <Style Selector="Path.icon">
@@ -51,25 +51,57 @@
   </Style>
 
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{DynamicResource Accent}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFill}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="14,7" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFill}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    <Setter Property="Opacity" Value="0.88" />
   </Style>
   <Style Selector="Button.primary:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+    <Setter Property="Background" Value="{DynamicResource AccentFill}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    <Setter Property="Opacity" Value="0.75" />
   </Style>
   <Style Selector="Button.primary > StackPanel > Path.icon">
     <Setter Property="Stroke" Value="{DynamicResource OnAccent}" />
     <Setter Property="StrokeThickness" Value="2" />
     <Setter Property="Width" Value="12" />
     <Setter Property="Height" Value="12" />
+  </Style>
+
+  <Style Selector="Button.plain">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.round">
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.faint">
+    <Setter Property="Foreground" Value="{DynamicResource InkFaint}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Border.well">
+    <Setter Property="Background" Value="{DynamicResource Well}" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="10" />
   </Style>
 
   <Style Selector="Button.row">
@@ -96,7 +128,7 @@
     <Setter Property="Background" Value="{DynamicResource Card}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="12" />
   </Style>
 </Styles>
