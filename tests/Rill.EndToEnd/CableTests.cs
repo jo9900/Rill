@@ -72,12 +72,15 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         return process;
     }
 
-    private static void StopTone(Process process)
+    /// <summary>Returns what the app printed on its way out.</summary>
+    private static string StopTone(Process process)
     {
         process.StandardInput.Close();
+        string said = process.StandardOutput.ReadToEnd().Trim();
         Assert.True(process.WaitForExit(5000));
         Assert.Equal(0, process.ExitCode);
         process.Dispose();
+        return said;
     }
 
     private static void WaitFor(Func<bool> condition)
@@ -162,6 +165,150 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         tone = StartTone();
         WaitFor(() => engine.Status.Sources[source.Id].State == SourceState.Running);
         StopTone(tone);
+    }
+
+    /// <summary>
+    /// A long listen for clicks, with everything that could cause one written
+    /// down next to the time it happened. Only runs when RILL_SOAK is set,
+    /// because it takes minutes.
+    /// </summary>
+    [Fact]
+    public void Stays_clean_for_minutes()
+    {
+        if (Environment.GetEnvironmentVariable("RILL_SOAK") is null)
+        {
+            log.WriteLine("Left out: RILL_SOAK is not set");
+            return;
+        }
+        const int alone = 60, mixed = 150;
+
+        Process tone = StartTone();
+        var source = new SourceSettings { Kind = SourceKind.App, Target = ToneApp, Volume = Loudness.Max };
+        var clock = Stopwatch.StartNew();
+        var events = new List<string>();
+        void Note(string text)
+        {
+            lock (events) events.Add($"{clock.Elapsed.TotalSeconds,8:F2}s {text}");
+        }
+
+        // The app as Windows hands it over, before any of Rill's own work.
+        var app = new Tap((alone + mixed + 20) * AudioFormat.SampleRate, clock);
+        // The virtual microphone, as another program would hear it.
+        var heard = new Tap((alone + mixed + 20) * AudioFormat.SampleRate, clock);
+        using var engine = new MixEngine(_backend);
+        using var done = new CancellationTokenSource();
+        long breaksAtStart = DriftBuffer.Breaks;
+        IAudioStream? appStream = null, heardStream = null;
+
+        var watcher = new Thread(() =>
+        {
+            TimeSpan last = clock.Elapsed;
+            (long, long) glitches = default;
+            long breaks = 0, appGlitches = 0, heardGlitches = 0;
+            string state = "";
+            while (!done.IsCancellationRequested)
+            {
+                Thread.Sleep(5);
+                TimeSpan now = clock.Elapsed;
+                if ((now - last).TotalMilliseconds > 40) Note($"this thread was held up for {(now - last).TotalMilliseconds:F0} ms");
+                last = now;
+
+                (long, long) current = engine.Glitches;
+                if (current != glitches) Note($"Rill lost audio: sources {current.Item1}, cable {current.Item2}");
+                glitches = current;
+                long broke = DriftBuffer.Breaks - breaksAtStart;
+                if (broke != breaks) Note($"a buffer ran dry or over ({broke})");
+                breaks = broke;
+                long lostApp = appStream?.Glitches ?? 0, lostHeard = heardStream?.Glitches ?? 0;
+                if (lostApp != appGlitches) Note($"the test's own listen to the app lost audio ({lostApp})");
+                if (lostHeard != heardGlitches) Note($"the test's recording lost audio ({lostHeard})");
+                (appGlitches, heardGlitches) = (lostApp, lostHeard);
+                string seen = engine.Status.Sources.TryGetValue(source.Id, out SourceStatus status) ? status.State.ToString() : "";
+                if (seen != state) Note($"source is {seen}");
+                state = seen;
+            }
+        }) { IsBackground = true, Priority = ThreadPriority.AboveNormal };
+
+        string said;
+        try
+        {
+            appStream = _backend.CaptureProcess(tone.Id, app.Take);
+            heardStream = _backend.CaptureDevice(CableOutput.Id, heard.Take);
+            watcher.Start();
+            Thread.Sleep(TimeSpan.FromSeconds(alone));
+
+            Note("Rill starts mixing");
+            engine.Apply(new RillSettings { Sources = [source] });
+            engine.Start();
+            Thread.Sleep(TimeSpan.FromSeconds(mixed));
+            Note("recording ends");
+        }
+        finally
+        {
+            done.Cancel();
+            watcher.Join();
+            heardStream?.Dispose();
+            appStream?.Dispose();
+            said = StopTone(tone);
+        }
+
+        log.WriteLine($"the tone app says: {said}");
+        log.WriteLine($"breaks {DriftBuffer.Breaks - breaksAtStart}, Rill glitches {engine.Glitches}");
+        foreach (string jump in app.Jumps("app")) Note(jump);
+        foreach (string jump in heard.Jumps("microphone")) Note(jump);
+        log.WriteLine($"app: {app.Summary()}");
+        log.WriteLine($"microphone: {heard.Summary()}");
+        foreach (string line in events.OrderBy(line => line, StringComparer.Ordinal)) log.WriteLine(line);
+
+        Assert.Empty(heard.Jumps("microphone"));
+    }
+
+    /// <summary>
+    /// Keeps a recording of a steady sine and finds the places where it stops
+    /// being one. Each sample of a sine follows from the two before it, so a
+    /// lost, repeated or shifted stretch stands out however small it is.
+    /// </summary>
+    private sealed class Tap(int capacity, Stopwatch clock)
+    {
+        private static readonly double Turn = 2 * Math.Cos(2 * Math.PI * 440 / AudioFormat.SampleRate);
+        private readonly float[] _samples = new float[capacity];
+        private int _count;
+        private double _startedAt = -1;
+
+        public void Take(ReadOnlySpan<float> block)
+        {
+            if (_startedAt < 0) _startedAt = clock.Elapsed.TotalSeconds;
+            for (int i = 0; i < block.Length && _count < _samples.Length; i += AudioFormat.Channels) _samples[_count++] = block[i];
+        }
+
+        private IEnumerable<(int At, double Size)> Find()
+        {
+            // The first half second belongs to the devices starting up.
+            int quietUntil = AudioFormat.SampleRate / 2;
+            for (int i = quietUntil; i < _count; i++)
+            {
+                double off = Math.Abs(_samples[i] - Turn * _samples[i - 1] + _samples[i - 2]);
+                if (off < 0.004) continue;
+                yield return (i, off);
+                // One click, not every sample of it.
+                i += AudioFormat.SampleRate / 20;
+            }
+        }
+
+        public List<string> Jumps(string name) =>
+            [.. Find().Select(jump => $"{_startedAt + jump.At / (double)AudioFormat.SampleRate,8:F2}s JUMP in {name}, size {jump.Size:F4}")];
+
+        public string Summary()
+        {
+            double worst = 0, sum = 0;
+            for (int i = AudioFormat.SampleRate / 2; i < _count; i++)
+            {
+                worst = Math.Max(worst, Math.Abs(_samples[i] - Turn * _samples[i - 1] + _samples[i - 2]));
+                sum += _samples[i] * _samples[i];
+            }
+            return $"{_count / (double)AudioFormat.SampleRate:F1} s from {_startedAt:F2}s, rms {Math.Sqrt(sum / Math.Max(1, _count)):F4}, " +
+                   $"worst departure from a sine {worst:F5}, jumps {Find().Count()}";
+        }
     }
 
     [Fact]

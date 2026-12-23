@@ -38,3 +38,4 @@ using IAudioStream stream = backend.Render(output.Id, block =>
 });
 Console.WriteLine("playing");
 Console.In.ReadToEnd();
+Console.WriteLine($"glitches {stream.Glitches}");
