@@ -65,6 +65,12 @@ public interface IAudioBackend : IDisposable
     /// </summary>
     ILookup<string, int> FindRootProcesses(IReadOnlySet<string> executables);
 
+    /// <summary>
+    /// Makes a device the one Windows uses for playing or recording. Calls
+    /// keep their own default unless that is a virtual cable too.
+    /// </summary>
+    void SetDefaultDevice(string deviceId);
+
     IAudioStream CaptureProcess(int processId, CaptureSink sink);
 
     IAudioStream CaptureSystem(CaptureSink sink);

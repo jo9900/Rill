@@ -109,6 +109,8 @@ public sealed class MixEngine : IDisposable
             CableOutput = cable is null ? null : FindRecordingSide(cable),
             CableIsDefaultOutput = _devices.Any(device =>
                 device is { Flow: DeviceFlow.Render, IsDefault: true, IsVirtualCable: true }),
+            CableIsDefaultInput = _devices.Any(device =>
+                device is { Flow: DeviceFlow.Capture, IsDefault: true, IsVirtualCable: true }),
             Monitor = monitor,
             Sources = settings.Sources.ToDictionary(source => source.Id, source => _sources[source.Id].Status),
             Devices = _devices,

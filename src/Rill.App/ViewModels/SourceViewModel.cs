@@ -12,7 +12,6 @@ namespace Rill.App.ViewModels;
 public sealed partial class SourceViewModel : ObservableObject
 {
     private const string MicrophonePrivacy = "ms-settings:privacy-microphone";
-    private const string SoundSettings = "ms-settings:sound";
 
     private readonly MainViewModel _owner;
     private SourceStatus _status;
@@ -55,11 +54,11 @@ public sealed partial class SourceViewModel : ObservableObject
     /// <summary>True when the user has to do something.</summary>
     public bool NeedsAttention => _doubled || _status.State is SourceState.WouldLoop or SourceState.Failed;
 
-    public bool CanFix => _status.State == SourceState.WouldLoop || _status.Fault == AudioFault.AccessDenied;
+    public bool CanFix => _status.Fault == AudioFault.AccessDenied;
 
     public string StatusText => _status switch
     {
-        { State: SourceState.WouldLoop } => Text.Get("StateLoop"),
+        { State: SourceState.WouldLoop } => Text.Get(_owner.HasRealMicrophone ? "StateLoop" : "StateNoMic"),
         { State: SourceState.Failed } => FaultText(_status.Fault),
         { State: SourceState.Waiting } =>
             Text.Get(Settings.Kind == SourceKind.App ? "StateWaitingApp" : "StateWaitingDevice"),
@@ -104,8 +103,7 @@ public sealed partial class SourceViewModel : ObservableObject
     private void Remove() => _owner.Remove(this);
 
     [RelayCommand]
-    private void Fix() =>
-        _owner.Desktop.Open(_status.Fault == AudioFault.AccessDenied ? MicrophonePrivacy : SoundSettings);
+    private void Fix() => _owner.Desktop.Open(MicrophonePrivacy);
 
     private void Change(SourceSettings settings)
     {

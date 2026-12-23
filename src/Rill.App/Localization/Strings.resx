@@ -40,7 +40,6 @@
   <data name="StateStarting" xml:space="preserve"><value>Starting</value></data>
   <data name="StateWaitingApp" xml:space="preserve"><value>Waiting for the app to open</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>Device not connected</value></data>
-  <data name="StateLoop" xml:space="preserve"><value>The Windows default microphone is the virtual cable. Choose your real one in Windows.</value></data>
   <data name="StateDoubled" xml:space="preserve"><value>Already includes the apps you added, so they play twice</value></data>
   <data name="FaultAccess" xml:space="preserve"><value>Windows blocks microphone access</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>Another app has this device to itself</value></data>
@@ -48,7 +47,6 @@
   <data name="FaultUnsupported" xml:space="preserve"><value>This version of Windows can't capture apps</value></data>
   <data name="FaultOther" xml:space="preserve"><value>Something went wrong, trying again</value></data>
   <data name="Fix" xml:space="preserve"><value>Fix</value></data>
-  <data name="DefaultOutputWarning" xml:space="preserve"><value>Windows is playing all sound into the virtual cable, so you can't hear it. Choose your speakers or headphones as the output.</value></data>
   <data name="OpenSoundSettings" xml:space="preserve"><value>Open sound settings</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
@@ -69,4 +67,19 @@
   <data name="TrayOpen" xml:space="preserve"><value>Open Rill</value></data>
   <data name="TrayMute" xml:space="preserve"><value>Mute the virtual microphone</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit Rill</value></data>
+  <data name="FixTitle" xml:space="preserve"><value>First, give Windows back your own devices</value></data>
+  <data name="FixText" xml:space="preserve"><value>Installing VB-CABLE made Windows use it in place of your speakers or microphone. Until that is undone you may hear nothing, and others may not hear you.</value></data>
+  <data name="FixOutputLabel" xml:space="preserve"><value>I listen with</value></data>
+  <data name="FixInputLabel" xml:space="preserve"><value>I speak into</value></data>
+  <data name="FixApply" xml:space="preserve"><value>Switch back</value></data>
+  <data name="FixNoOutput" xml:space="preserve"><value>No speakers or headphones found. Connect them, and they show up here.</value></data>
+  <data name="FixFailed" xml:space="preserve"><value>That didn't work. Please choose them in the Windows sound settings.</value></data>
+  <data name="StateNoMic" xml:space="preserve"><value>No microphone found. It joins by itself once you connect one.</value></data>
+  <data name="GuideTitle" xml:space="preserve"><value>How it works</value></data>
+  <data name="Guide1" xml:space="preserve"><value>Click "Add source" and pick the apps others should hear, such as music or a game. Your microphone is already in.</value></data>
+  <data name="Guide2" xml:space="preserve"><value>In your meeting, streaming or voice chat app, open its microphone setting and choose the name shown on the right.</value></data>
+  <data name="Guide3" xml:space="preserve"><value>Others now hear your microphone and those apps together. Keep Rill running while you use it.</value></data>
+  <data name="GuideDismiss" xml:space="preserve"><value>Got it</value></data>
+  <data name="GuideShow" xml:space="preserve"><value>Show how it works</value></data>
+  <data name="StateLoop" xml:space="preserve"><value>Waiting for the microphone to be switched back above</value></data>
 </root>
