@@ -35,6 +35,7 @@ internal sealed class StreamSlot(TimeProvider time) : IDisposable
         }
         catch (AudioBackendException exception)
         {
+            Journal.Write($"{key}: {exception.Message}");
             Fail(exception.Fault);
             return false;
         }

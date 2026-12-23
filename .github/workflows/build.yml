@@ -41,6 +41,16 @@ jobs:
         run: ./scripts/screenshot.ps1 -App artifacts/app/Rill.exe -Picture artifacts/pictures/real-setup.png
       - name: Install VB-CABLE
         run: ./scripts/install-vb-cable.ps1
+      - name: Let desktop apps record on this machine
+        # Server images block recording, which also blocks the cable's output.
+        run: |
+          foreach ($root in "HKLM:", "HKCU:") {
+            foreach ($key in "microphone", "microphone\NonPackaged") {
+              $path = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$key"
+              New-Item $path -Force | Out-Null
+              Set-ItemProperty $path -Name Value -Value Allow
+            }
+          }
       - name: Tests with real audio
         run: dotnet test tests/Rill.EndToEnd -c Release --no-build --logger "console;verbosity=detailed"
       - name: Start with the driver
