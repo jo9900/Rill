@@ -1,6 +1,6 @@
 # Rill
 
-English · [简体中文](README.zh-Hans.md)
+English · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Rill mixes your microphone, any app and your computer's sound into one virtual microphone. It runs on Windows 11, and it is free and open source.
 

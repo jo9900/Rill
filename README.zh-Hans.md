@@ -1,6 +1,6 @@
 # Rill
 
-[English](README.md) · 简体中文
+[English](README.md) · 简体中文 · [繁體中文](README.zh-Hant.md)
 
 Rill 把麦克风、应用声音和电脑声音混成一路，变成一个虚拟麦克风。支持 Windows 11，免费，开源。
 
