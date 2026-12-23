@@ -7,6 +7,8 @@
 AppId={{6E0B0C57-6C0B-4C5C-9E57-0B8E7F0A1D42}
 AppName=Rill
 AppVersion={#AppVersion}
+AppPublisher=Jetstream Labs
+AppCopyright=Copyright 2026 Jetstream Labs
 DefaultDirName={localappdata}\Programs\Rill
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
