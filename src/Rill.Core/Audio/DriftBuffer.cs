@@ -17,6 +17,9 @@ public sealed class DriftBuffer
     /// <summary>Frames the filter reads beyond the ones a block consumes.</summary>
     public const int Taps = 32;
 
+    /// <summary>How long sound takes to come up after a start or a break: 5 ms at 48 kHz.</summary>
+    public const int FadeFrames = 240;
+
     private const int Phases = 512;
     private const double MaxCorrection = 0.005;
     private const double ProportionalGain = 0.004;
@@ -27,7 +30,9 @@ public sealed class DriftBuffer
     // Beyond this many times the target the buffer is flooded rather than
     // drifting, and the reader jumps back to the target.
     private const int ResyncFactor = 3;
-    private const double WakeAllowanceSeconds = 0.0015;
+    // Threads wake late when the computer is busy. Too little allowance and
+    // the buffer runs dry, which is heard; more only adds delay.
+    private const double WakeAllowanceSeconds = 0.008;
 
     private static readonly float[] Filter = BuildFilter(0.95);
 
@@ -40,7 +45,13 @@ public sealed class DriftBuffer
     private long _readIndex;
 
     // Reader-thread state.
+    private static long s_breaks;
+
+    // Writer-thread state.
+    private int _riseLeft = FadeFrames;
+
     private bool _primed;
+    private int _fadeLeft;
     private double _position;
     private double _smoothedFill;
     private double _integral;
@@ -57,6 +68,12 @@ public sealed class DriftBuffer
         _capacity = (int)BitOperations.RoundUpToPowerOf2((uint)((_targetFill + Taps) * (ResyncFactor + 1)));
         _ring = new float[_capacity * channels];
     }
+
+    /// <summary>
+    /// How often any buffer ran dry or was flooded since the program started.
+    /// Each time is a gap or a jump that a listener can hear.
+    /// </summary>
+    public static long Breaks => Interlocked.Read(ref s_breaks);
 
     public int FillFrames => (int)(Volatile.Read(ref _writeIndex) - Volatile.Read(ref _readIndex));
 
@@ -79,7 +96,30 @@ public sealed class DriftBuffer
         int first = Math.Min(frames, _capacity - offset);
         interleaved[..(first * _channels)].CopyTo(_ring.AsSpan(offset * _channels));
         interleaved[(first * _channels)..(frames * _channels)].CopyTo(_ring);
+        if (_riseLeft > 0) Rise(interleaved, writeIndex, frames);
         Volatile.Write(ref _writeIndex, writeIndex + frames);
+    }
+
+    /// <summary>
+    /// Listening often begins in the middle of a sound, and Windows hands over
+    /// silence until then. The first sound of a stream comes up over a few
+    /// milliseconds, because starting mid-wave is a click.
+    /// </summary>
+    private void Rise(ReadOnlySpan<float> interleaved, long writeIndex, int frames)
+    {
+        int frame = 0;
+        if (_riseLeft == FadeFrames)
+        {
+            int sample = interleaved[..(frames * _channels)].IndexOfAnyExcept(0f);
+            if (sample < 0) return;
+            frame = sample / _channels;
+        }
+        for (; frame < frames && _riseLeft > 0; frame++, _riseLeft--)
+        {
+            float gain = 1f - (float)_riseLeft / FadeFrames;
+            int at = (int)((writeIndex + frame) & (_capacity - 1)) * _channels;
+            for (int channel = 0; channel < _channels; channel++) _ring[at + channel] *= gain;
+        }
     }
 
     /// <summary>
@@ -97,6 +137,7 @@ public sealed class DriftBuffer
         if (!_primed || flooded)
         {
             if (available < _targetFill) return;
+            if (flooded && _primed) Interlocked.Increment(ref s_breaks);
             // Start, or restart, exactly one target's worth behind the writer.
             readIndex += available - _targetFill;
             Volatile.Write(ref _readIndex, readIndex);
@@ -104,17 +145,54 @@ public sealed class DriftBuffer
             _position = 0;
             _smoothedFill = _targetFill;
             _primed = true;
+            _fadeLeft = FadeFrames;
         }
 
         double ratio = ControlledRatio(available);
         long needed = (long)Math.Ceiling(_position + frames * ratio) + Taps;
         if (available < needed)
         {
-            _primed = false;
+            // Ran dry. What is left goes out fading, so the gap is not a click.
             _integral = 0;
+            Interlocked.Increment(ref s_breaks);
+            ReadFading(interleaved);
             return;
         }
         Resample(interleaved, frames, ratio, readIndex);
+        if (_fadeLeft > 0) FadeIn(interleaved, frames);
+    }
+
+    /// <summary>
+    /// Reader. The last read from a buffer that is going away: whatever is
+    /// left, up to one block, fading to nothing. Silence once it has faded.
+    /// </summary>
+    public void ReadFading(Span<float> interleaved)
+    {
+        interleaved.Clear();
+        if (!_primed) return;
+        _primed = false;
+
+        long readIndex = _readIndex;
+        long available = Volatile.Read(ref _writeIndex) - readIndex;
+        int frames = (int)Math.Min(interleaved.Length / _channels, available - Taps - 1);
+        if (frames <= 0) return;
+        Span<float> used = interleaved[..(frames * _channels)];
+        Resample(used, frames, 1, readIndex);
+        for (int frame = 0; frame < frames; frame++)
+        {
+            float gain = 1f - (frame + 1f) / frames;
+            for (int channel = 0; channel < _channels; channel++) used[frame * _channels + channel] *= gain;
+        }
+    }
+
+    /// <summary>Sound that starts mid-wave is a click, so it comes up over a few milliseconds.</summary>
+    private void FadeIn(Span<float> interleaved, int frames)
+    {
+        for (int frame = 0; frame < frames && _fadeLeft > 0; frame++, _fadeLeft--)
+        {
+            float gain = 1f - (float)_fadeLeft / FadeFrames;
+            for (int channel = 0; channel < _channels; channel++) interleaved[frame * _channels + channel] *= gain;
+        }
     }
 
     private double ControlledRatio(long available)

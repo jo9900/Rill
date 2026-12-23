@@ -7,13 +7,14 @@
         x:DataType="vm:MainViewModel"
         Title="Rill"
         Icon="avares://Rill/Assets/rill.ico"
-        Width="940" Height="700" MinWidth="800" MinHeight="600"
+        Width="940" Height="640" MinWidth="820" MinHeight="560"
+        Background="{DynamicResource GroundGlow}"
         WindowStartupLocation="CenterScreen">
-  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="24,14,24,14">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,18,28,16">
 
     <!-- Top line -->
-    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
-      <TextBlock Classes="heading" Text="{l:Text Sources}" VerticalAlignment="Center" IsVisible="{Binding ShowsMixer}" />
+    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,16">
+      <TextBlock Text="{l:Text Sources}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding ShowsMixer}" />
       <Button Grid.Column="1" x:Name="AddButton" Classes="primary" IsVisible="{Binding ShowsMixer}">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Path Classes="icon" Data="{StaticResource IconPlus}" VerticalAlignment="Center" />
@@ -22,7 +23,7 @@
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight" Opened="OnPickerOpened">
             <Grid RowDefinitions="Auto,Auto,*" Width="340" MaxHeight="430" x:DataType="vm:PickerViewModel" DataContext="{Binding Picker}">
-              <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="{l:Text SearchHint}" CornerRadius="8" />
+              <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="{l:Text SearchHint}" CornerRadius="10" />
               <TextBlock Grid.Row="1" Classes="soft" Text="{l:Text NoMatches}" TextWrapping="Wrap" Margin="8,14" IsVisible="{Binding HasNoMatches}" />
               <ScrollViewer Grid.Row="2" Margin="0,6,0,0">
                 <ItemsControl ItemsSource="{Binding Groups}">
@@ -64,7 +65,7 @@
           </Flyout>
         </Button.Flyout>
       </Button>
-      <Button Grid.Column="2" x:Name="SettingsButton" Classes="quiet" Margin="8,0,0,0" ToolTip.Tip="{l:Text Settings}"
+      <Button Grid.Column="2" x:Name="SettingsButton" Classes="quiet round" Margin="10,0,0,0" ToolTip.Tip="{l:Text Settings}"
               AutomationProperties.Name="{l:Text Settings}">
         <Path Classes="icon" Data="{StaticResource IconSettings}" />
         <Button.Flyout>
@@ -83,8 +84,6 @@
                 </Grid>
                 <TextBlock Classes="soft" Text="{l:Text StartAtLoginHint}" TextWrapping="Wrap" />
               </StackPanel>
-              <Button Content="{l:Text GuideShow}" Command="{Binding ShowGuideCommand}" CornerRadius="8" HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Center" />
               <TextBlock Classes="soft" Text="{Binding Version}" />
             </StackPanel>
           </Flyout>
@@ -92,83 +91,74 @@
       </Button>
     </Grid>
 
-    <StackPanel Grid.Row="1">
-      <!-- Windows uses the cable in place of the user's own devices -->
-      <Border Background="{DynamicResource WarnGround}" CornerRadius="12" Padding="18,14" Margin="0,0,0,12" IsVisible="{Binding NeedsFix}">
-        <StackPanel Spacing="10">
-          <StackPanel Spacing="3">
-            <TextBlock Classes="heading warn" Text="{l:Text FixTitle}" TextWrapping="Wrap" />
-            <TextBlock Text="{l:Text FixText}" TextWrapping="Wrap" />
-          </StackPanel>
-          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowsFixOutput}">
-            <TextBlock Text="{l:Text FixOutputLabel}" VerticalAlignment="Center" MinWidth="110" Margin="0,0,12,0" />
-            <ComboBox Grid.Column="1" ItemsSource="{Binding FixOutputs}" SelectedItem="{Binding FixOutput}" HorizontalAlignment="Stretch" MaxWidth="420"
-                      CornerRadius="8" DisplayMemberBinding="{Binding Name, DataType=vm:DeviceChoice}" AutomationProperties.Name="{l:Text FixOutputLabel}" />
-          </Grid>
-          <TextBlock Classes="warn" Text="{l:Text FixNoOutput}" TextWrapping="Wrap" IsVisible="{Binding ShowsNoOutput}" />
-          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowsFixInput}">
-            <TextBlock Text="{l:Text FixInputLabel}" VerticalAlignment="Center" MinWidth="110" Margin="0,0,12,0" />
-            <ComboBox Grid.Column="1" ItemsSource="{Binding FixInputs}" SelectedItem="{Binding FixInput}" HorizontalAlignment="Stretch" MaxWidth="420"
-                      CornerRadius="8" DisplayMemberBinding="{Binding Name, DataType=vm:DeviceChoice}" AutomationProperties.Name="{l:Text FixInputLabel}" />
-          </Grid>
-          <TextBlock Classes="warn" Text="{l:Text FixFailed}" TextWrapping="Wrap" IsVisible="{Binding FixFailed}" />
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Classes="primary" Content="{l:Text FixApply}" Command="{Binding FixDefaultsCommand}" IsVisible="{Binding CanApplyFix}" />
-            <Button Content="{l:Text OpenSoundSettings}" Command="{Binding OpenSoundSettingsCommand}" CornerRadius="8" />
-          </StackPanel>
+    <!-- Windows uses the cable in place of the user's own devices -->
+    <Border Grid.Row="1" Classes="card" BorderBrush="{DynamicResource Warn}" Padding="18,14" Margin="0,0,0,14" IsVisible="{Binding NeedsFix}">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="warn" Text="{l:Text FixTitle}" FontWeight="SemiBold" />
+          <TextBlock Classes="soft" Text="{l:Text FixText}" VerticalAlignment="Center" />
         </StackPanel>
-      </Border>
-
-      <!-- What to do, for someone who has never used a virtual microphone -->
-      <Border Classes="card" Padding="18,14" Margin="0,0,0,12" IsVisible="{Binding ShowsGuide}">
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="8">
-            <TextBlock Classes="heading" Text="{l:Text GuideTitle}" />
-            <Grid ColumnDefinitions="24,*">
-              <TextBlock Text="1" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Column="1" Text="{l:Text Guide1}" TextWrapping="Wrap" />
-            </Grid>
-            <Grid ColumnDefinitions="24,*">
-              <TextBlock Text="2" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Column="1" Text="{l:Text Guide2}" TextWrapping="Wrap" />
-            </Grid>
-            <Grid ColumnDefinitions="24,*">
-              <TextBlock Text="3" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
-              <TextBlock Grid.Column="1" Text="{l:Text Guide3}" TextWrapping="Wrap" />
-            </Grid>
-            <TextBlock Classes="soft" Text="{l:Text Guide4}" TextWrapping="Wrap" Margin="24,0,0,0" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" Margin="0,10,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowsFixOutput}">
+            <TextBlock Classes="soft" Text="{l:Text FixOutputLabel}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding FixOutputs}" SelectedItem="{Binding FixOutput}" Width="200"
+                      DisplayMemberBinding="{Binding Name, DataType=vm:DeviceChoice}" AutomationProperties.Name="{l:Text FixOutputLabel}" />
           </StackPanel>
-          <Button Grid.Column="1" Content="{l:Text GuideDismiss}" Command="{Binding DismissGuideCommand}" CornerRadius="8"
-                  VerticalAlignment="Top" Margin="14,0,0,0" />
-        </Grid>
-      </Border>
-    </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowsFixInput}">
+            <TextBlock Classes="soft" Text="{l:Text FixInputLabel}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding FixInputs}" SelectedItem="{Binding FixInput}" Width="200"
+                      DisplayMemberBinding="{Binding Name, DataType=vm:DeviceChoice}" AutomationProperties.Name="{l:Text FixInputLabel}" />
+          </StackPanel>
+          <TextBlock Classes="soft warn" Text="{l:Text FixNoOutput}" VerticalAlignment="Center" IsVisible="{Binding ShowsNoOutput}" />
+        </StackPanel>
+        <TextBlock Grid.Row="2" Classes="soft warn" Text="{l:Text FixFailed}" Margin="0,8,0,0" IsVisible="{Binding FixFailed}" />
+        <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="plain" Content="{l:Text OpenSoundSettings}" Command="{Binding OpenSoundSettingsCommand}" IsVisible="{Binding ShowsSoundSettings}" />
+          <Button Classes="primary" Content="{l:Text FixApply}" Command="{Binding FixDefaultsCommand}" IsVisible="{Binding CanApplyFix}" />
+        </StackPanel>
+      </Grid>
+    </Border>
 
     <!-- Mixer -->
-    <Grid Grid.Row="2" ColumnDefinitions="*,96,290" IsVisible="{Binding ShowsMixer}">
+    <Grid Grid.Row="2" ColumnDefinitions="*,110,300" IsVisible="{Binding ShowsMixer}">
+      <c:StreamView Grid.Column="0" Grid.ColumnSpan="3" IsHitTestVisible="False" x:Name="Streams"
+                    Accent="{DynamicResource AccentColor}" Pink="{DynamicResource PinkColor}" />
+
       <ScrollViewer x:Name="CardScroller">
-        <ItemsControl x:Name="Cards" Margin="0,0,10,0" ItemsSource="{Binding Sources}">
+        <ItemsControl x:Name="Cards" Margin="0,0,8,0" ItemsSource="{Binding Sources}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <StackPanel Spacing="10" />
+              <StackPanel Spacing="12" />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SourceViewModel">
-              <Border Classes="card" Padding="14,8,10,10">
-                <Grid ColumnDefinitions="46,*,Auto" RowDefinitions="Auto,Auto,Auto">
-                  <Panel Grid.RowSpan="2" Width="32" Height="32" HorizontalAlignment="Left">
-                    <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" />
-                    <Path Classes="icon" Width="22" Height="22" Stroke="{Binding Brush}" Data="{StaticResource IconMic}" IsVisible="{Binding ShowsMicrophone}" />
-                    <Path Classes="icon" Width="22" Height="22" Stroke="{Binding Brush}" Data="{StaticResource IconApp}" IsVisible="{Binding ShowsApp}" />
-                    <Path Classes="icon" Width="22" Height="22" Stroke="{Binding Brush}" Data="{StaticResource IconSystem}" IsVisible="{Binding ShowsSystem}" />
-                  </Panel>
-                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="soft" Classes.warn="{Binding NeedsAttention}" Text="{Binding StatusText}" TextWrapping="Wrap" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
-                    <Button Content="{l:Text Fix}" Command="{Binding FixCommand}" IsVisible="{Binding CanFix}" CornerRadius="8" Margin="0,0,4,0" />
+              <Border Classes="card" Height="68" Padding="0,0,10,0">
+                <Grid ColumnDefinitions="14,38,13,*,Auto">
+                  <Border Width="3" CornerRadius="2" Margin="0,14" HorizontalAlignment="Left" Background="{Binding Brush}" />
+                  <Border Grid.Column="1" Classes="well" Width="38" Height="38">
+                    <Panel>
+                      <Image Source="{Binding Icon}" Width="24" Height="24" IsVisible="{Binding HasIcon}" />
+                      <Path Classes="icon" Width="19" Height="19" Stroke="{Binding Brush}" Data="{StaticResource IconMic}" IsVisible="{Binding ShowsMicrophone}" />
+                      <Path Classes="icon" Width="19" Height="19" Stroke="{Binding Brush}" Data="{StaticResource IconApp}" IsVisible="{Binding ShowsApp}" />
+                      <Path Classes="icon" Width="19" Height="19" Stroke="{Binding Brush}" Data="{StaticResource IconSystem}" IsVisible="{Binding ShowsSystem}" />
+                    </Panel>
+                  </Border>
+                  <Grid Grid.Column="3" RowDefinitions="Auto,Auto,3" VerticalAlignment="Center">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="170" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Classes="soft" Classes.warn="{Binding NeedsAttention}" Text="{Binding StatusText}"
+                                 IsVisible="{Binding ShowsStatus}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0" ToolTip.Tip="{Binding StatusText}" />
+                      <TextBlock Grid.Column="2" Classes="faint" Text="{Binding VolumeText}" VerticalAlignment="Center" />
+                    </Grid>
+                    <!-- Volume on top, and under it what actually comes in. -->
+                    <c:VolumeSlider Grid.Row="1" Margin="-7,1,-7,0" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
+                                    Track="{DynamicResource Track}" Fill="{DynamicResource InkFaint}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
+                                    AutomationProperties.Name="{l:Text Volume}" />
+                    <c:LevelBar Grid.Row="2" Height="3" Value="{Binding Level}" Fill="{Binding Brush}" Track="Transparent" />
+                  </Grid>
+                  <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <Button Classes="plain" Content="{l:Text Fix}" Command="{Binding FixCommand}" IsVisible="{Binding CanFix}" Margin="0,0,4,0" />
                     <Button Classes="quiet" Classes.on="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
                             ToolTip.Tip="{Binding MuteLabel}" AutomationProperties.Name="{Binding MuteLabel}">
                       <Panel>
@@ -181,13 +171,6 @@
                       <Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconClose}" />
                     </Button>
                   </StackPanel>
-                  <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,52" Margin="0,2,0,0">
-                    <Slider VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
-                            AutomationProperties.Name="{l:Text Volume}" />
-                    <TextBlock Grid.Column="1" Classes="soft" Text="{Binding VolumeText}" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,8,0" />
-                  </Grid>
-                  <c:LevelBar Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Height="4" Margin="0,2,8,2"
-                              Value="{Binding Level}" Fill="{Binding Brush}" Track="{DynamicResource Track}" />
                 </Grid>
               </Border>
             </DataTemplate>
@@ -199,66 +182,44 @@
         <TextBlock Classes="soft" Text="{l:Text EmptyText}" TextWrapping="Wrap" TextAlignment="Center" />
       </StackPanel>
 
-      <c:StreamView Grid.Column="1" Margin="-10,0,0,0" IsHitTestVisible="False" x:Name="Streams" />
-
-      <ScrollViewer Grid.Column="2">
-        <StackPanel Spacing="12">
-          <Border x:Name="Mouth" Classes="card" Padding="18">
-            <StackPanel Spacing="12">
-              <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Spacing="1">
-                  <TextBlock Classes="heading" Text="{l:Text VirtualMic}" />
-                  <TextBlock Classes="soft" Classes.warn="{Binding !IsLive}" Text="{Binding MixStatusText}" />
-                </StackPanel>
-                <Button Grid.Column="1" Classes="quiet" Classes.on="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
-                        VerticalAlignment="Top" ToolTip.Tip="{Binding MuteLabel}" AutomationProperties.Name="{Binding MuteLabel}">
-                  <Panel>
-                    <Path Classes="icon" Data="{StaticResource IconVolume}" IsVisible="{Binding !IsMuted}" />
-                    <Path Classes="icon" Data="{StaticResource IconMuted}" IsVisible="{Binding IsMuted}" />
-                  </Panel>
-                </Button>
-              </Grid>
-              <c:LevelBar Height="8" Value="{Binding Level}" Fill="{DynamicResource Accent}" Track="{DynamicResource Track}" />
-              <Grid ColumnDefinitions="*,46">
-                <Slider VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
-                        AutomationProperties.Name="{l:Text Volume}" />
-                <TextBlock Grid.Column="1" Classes="soft" Text="{Binding VolumeText}" VerticalAlignment="Center" TextAlignment="Right" />
-              </Grid>
-              <StackPanel Spacing="6">
-                <TextBlock Classes="soft" Text="{l:Text PickInApps}" TextWrapping="Wrap" />
-                <Border Background="{DynamicResource Ground}" CornerRadius="8" Padding="12,4,4,4">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding MicrophoneName}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,4" />
-                    <Button Grid.Column="1" x:Name="CopyButton" Classes="quiet" Click="OnCopyName"
-                            ToolTip.Tip="{l:Text Copy}" AutomationProperties.Name="{l:Text Copy}">
-                      <Path Classes="icon" Width="15" Height="15" Data="{StaticResource IconCopy}" />
-                    </Button>
-                  </Grid>
-                </Border>
-              </StackPanel>
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="18,12,18,16">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="heading" FontSize="14" Text="{l:Text Monitor}" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="1" IsChecked="{Binding MonitorEnabled}" OnContent="" OffContent="" MinWidth="0"
-                              AutomationProperties.Name="{l:Text Monitor}" />
-              </Grid>
-              <TextBlock Classes="soft" Text="{l:Text MonitorHint}" TextWrapping="Wrap" IsVisible="{Binding !MonitorEnabled}" />
-              <StackPanel Spacing="6" IsVisible="{Binding MonitorEnabled}">
-                <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding MonitorOutput}" HorizontalAlignment="Stretch" CornerRadius="8"
-                          DisplayMemberBinding="{Binding Name, DataType=vm:OutputChoice}" AutomationProperties.Name="{l:Text Monitor}" />
-                <TextBlock Classes="soft warn" Text="{Binding MonitorProblem}" TextWrapping="Wrap"
-                           IsVisible="{Binding MonitorProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Slider VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding MonitorVolume}" SmallChange="1" LargeChange="10"
-                        AutomationProperties.Name="{l:Text Volume}" />
-              </StackPanel>
-            </StackPanel>
+      <!-- Where the mix goes. A column, so that more than one output would fit. -->
+      <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="14">
+        <c:OutputRing x:Name="Mouth" Width="190" Height="190" Value="{Binding Level}"
+                      Track="{DynamicResource Track}" Well="{DynamicResource Well}"
+                      From="{DynamicResource AccentColor}" Via="{DynamicResource PinkColor}" To="{DynamicResource OrangeColor}">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+            <Path Classes="icon" Width="26" Height="26" Stroke="{DynamicResource InkSoft}" Data="{StaticResource IconMic}" />
+            <TextBlock Text="{l:Text VirtualMic}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" />
+            <TextBlock Classes="soft" Classes.warn="{Binding HasFailed}" Text="{Binding MixStatusText}" TextAlignment="Center" MaxWidth="130" TextWrapping="Wrap" />
+          </StackPanel>
+        </c:OutputRing>
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="22,0,14,0">
+          <c:VolumeSlider VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
+                          Track="{DynamicResource Track}" Fill="{DynamicResource Accent}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
+                          AutomationProperties.Name="{l:Text Volume}" />
+          <TextBlock Grid.Column="1" Classes="faint" Text="{Binding VolumeText}" VerticalAlignment="Center" TextAlignment="Right" MinWidth="38" Margin="4,0,2,0" />
+          <Button Grid.Column="2" Classes="quiet" Classes.on="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
+                  ToolTip.Tip="{Binding MuteLabel}" AutomationProperties.Name="{Binding MuteLabel}">
+            <Panel>
+              <Path Classes="icon" Data="{StaticResource IconVolume}" IsVisible="{Binding !IsMuted}" />
+              <Path Classes="icon" Data="{StaticResource IconMuted}" IsVisible="{Binding IsMuted}" />
+            </Panel>
+          </Button>
+        </Grid>
+        <StackPanel Spacing="6">
+          <TextBlock Classes="faint" Text="{l:Text PickInApps}" TextAlignment="Center" />
+          <Border Classes="card" CornerRadius="10" Padding="12,3,3,3">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding MicrophoneName}" FontSize="12.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                         ToolTip.Tip="{Binding MicrophoneName}" />
+              <Button Grid.Column="1" x:Name="CopyButton" Classes="quiet" Click="OnCopyName"
+                      ToolTip.Tip="{l:Text Copy}" AutomationProperties.Name="{l:Text Copy}">
+                <Path Classes="icon" Width="14" Height="14" Data="{StaticResource IconCopy}" />
+              </Button>
+            </Grid>
           </Border>
         </StackPanel>
-      </ScrollViewer>
+      </StackPanel>
     </Grid>
 
     <!-- Driver missing -->
@@ -294,6 +255,21 @@
       </StackPanel>
     </ScrollViewer>
 
-    <TextBlock Grid.Row="3" Classes="soft" Text="{l:Text CloseHint}" Margin="0,12,0,0" />
+    <!-- Listening in -->
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,Auto,Auto,*" Height="34" Margin="0,12,0,0" IsVisible="{Binding ShowsMixer}">
+      <ToggleSwitch IsChecked="{Binding MonitorEnabled}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"
+                    AutomationProperties.Name="{l:Text Monitor}" />
+      <TextBlock Grid.Column="1" Classes="soft" FontSize="12.5" Text="{l:Text Monitor}" VerticalAlignment="Center" Margin="2,0,12,0" />
+      <ComboBox Grid.Column="2" ItemsSource="{Binding Outputs}" SelectedItem="{Binding MonitorOutput}" Width="230" VerticalAlignment="Center"
+                IsVisible="{Binding MonitorEnabled}"
+                DisplayMemberBinding="{Binding Name, DataType=vm:OutputChoice}" AutomationProperties.Name="{l:Text Monitor}" />
+      <c:VolumeSlider Grid.Column="3" Width="140" Margin="10,0" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding MonitorVolume}"
+                      SmallChange="1" LargeChange="10" IsVisible="{Binding MonitorEnabled}"
+                      Track="{DynamicResource Track}" Fill="{DynamicResource Accent}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
+                      AutomationProperties.Name="{l:Text Volume}" />
+      <TextBlock Grid.Column="4" Classes="soft warn" Text="{Binding MonitorProblem}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                 IsVisible="{Binding MonitorProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </Grid>
+
   </Grid>
 </Window>

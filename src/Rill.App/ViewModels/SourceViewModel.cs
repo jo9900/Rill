@@ -69,6 +69,9 @@ public sealed partial class SourceViewModel : ObservableObject
         _ => Text.Get("StateStarting"),
     };
 
+    /// <summary>False while the meter already says everything there is to say.</summary>
+    public bool ShowsStatus => !(IsLive && HasSound && !IsMuted && !_doubled);
+
     public string MuteLabel => Text.Get(IsMuted ? "Unmute" : "Mute");
     public string VolumeText => $"{Settings.Volume}%";
 
@@ -105,6 +108,7 @@ public sealed partial class SourceViewModel : ObservableObject
         HasSound = level > 0;
         OnPropertyChanged(nameof(HasSound));
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ShowsStatus));
     }
 
     [RelayCommand]
@@ -125,6 +129,7 @@ public sealed partial class SourceViewModel : ObservableObject
         OnPropertyChanged(nameof(IsMuted));
         OnPropertyChanged(nameof(MuteLabel));
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ShowsStatus));
         _owner.SourcesChanged();
     }
 }
