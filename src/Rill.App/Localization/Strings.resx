@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Sources" xml:space="preserve"><value>Mix</value></data>
   <data name="AddSource" xml:space="preserve"><value>Add source</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Nothing in the mix yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Add a microphone or an app.</value></data>
@@ -38,7 +38,7 @@
   <data name="StateWaitingApp" xml:space="preserve"><value>Waiting for the app to open</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>Device not connected</value></data>
   <data name="StateDoubled" xml:space="preserve"><value>Plays twice with the apps you added</value></data>
-  <data name="FaultAccess" xml:space="preserve"><value>Windows blocks microphone access</value></data>
+  <data name="FaultAccess" xml:space="preserve"><value>Blocked by Windows</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>Another app has this device to itself</value></data>
   <data name="FaultLost" xml:space="preserve"><value>Lost the device, trying again</value></data>
   <data name="FaultUnsupported" xml:space="preserve"><value>This version of Windows can't capture apps</value></data>
@@ -71,7 +71,7 @@
   <data name="FixNoOutput" xml:space="preserve"><value>No speakers or headphones found</value></data>
   <data name="FixFailed" xml:space="preserve"><value>Could not switch. Use the Windows sound settings.</value></data>
   <data name="StateNoMic" xml:space="preserve"><value>No microphone found</value></data>
-  <data name="StateLoop" xml:space="preserve"><value>Waiting for the switch above</value></data>
+  <data name="StateLoop" xml:space="preserve"><value>Switch back first</value></data>
   <data name="MixLive" xml:space="preserve"><value>Live</value></data>
   <data name="MixQuiet" xml:space="preserve"><value>Silent</value></data>
   <data name="StateLive" xml:space="preserve"><value>Sound</value></data>
