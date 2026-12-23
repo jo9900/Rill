@@ -187,16 +187,17 @@
         <c:OutputRing x:Name="Mouth" Width="190" Height="190" Value="{Binding Level}"
                       Track="{DynamicResource Track}" Well="{DynamicResource Well}"
                       From="{DynamicResource AccentColor}" Via="{DynamicResource PinkColor}" To="{DynamicResource OrangeColor}">
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="2">
-            <TextBlock Text="{Binding VolumeText}" FontSize="30" FontWeight="SemiBold" TextAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+            <Path Classes="icon" Width="26" Height="26" Stroke="{DynamicResource InkSoft}" Data="{StaticResource IconMic}" />
+            <TextBlock Text="{l:Text VirtualMic}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" />
             <TextBlock Classes="soft" Classes.warn="{Binding HasFailed}" Text="{Binding MixStatusText}" TextAlignment="Center" MaxWidth="130" TextWrapping="Wrap" />
           </StackPanel>
         </c:OutputRing>
-        <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,0">
-          <TextBlock Text="{l:Text VirtualMic}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <c:VolumeSlider Grid.Column="1" Margin="8,0,2,0" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="22,0,14,0">
+          <c:VolumeSlider VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
                           Track="{DynamicResource Track}" Fill="{DynamicResource Accent}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
                           AutomationProperties.Name="{l:Text Volume}" />
+          <TextBlock Grid.Column="1" Classes="faint" Text="{Binding VolumeText}" VerticalAlignment="Center" TextAlignment="Right" MinWidth="38" Margin="4,0,2,0" />
           <Button Grid.Column="2" Classes="quiet" Classes.on="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
                   ToolTip.Tip="{Binding MuteLabel}" AutomationProperties.Name="{Binding MuteLabel}">
             <Panel>
