@@ -8,10 +8,6 @@ Rill mixes your microphone, any app and your computer's sound into one virtual m
 
 ![The Rill window: four sources flowing into the virtual microphone](docs/screenshot.png)
 
-## Why it exists
-
-Rill began as a fix for a live stream. One app played its sound from a web page inside it (a Tauri app, built on WebView2), and OBS's app capture stayed silent. Rill hears that sound, mixes it with the microphone, and gives OBS a single microphone to listen to.
-
 ## What it's for
 
 - Streaming or recording with OBS, and bringing along the apps OBS misses.
@@ -29,28 +25,29 @@ Rill began as a fix for a live stream. One app played its sound from a web page 
 ## Small things that help
 
 - Add an app before it is running, and Rill connects it when it opens. A device you unplug comes back on its own.
-- A built-in limiter keeps the mix from clipping when several sources get loud at once.
+- The mix does not distort when several sources get loud at once.
 - Listen to the mix on your own headphones before anyone else hears it.
-- Close the window and Rill stays in the notification area. It can start when you sign in.
+- Close the window and Rill keeps running in the system tray. It can start when you sign in.
 - No account, no internet connection, nothing collected.
 
 ## Before you install
 
-- Rill needs Windows 11 (64-bit). It installs for your user account only and asks for no administrator rights.
-- [VB-CABLE](https://www.vb-cable.com) is a virtual audio driver by VB-Audio. It is donationware and is not included with Rill.
-- The installer is not code-signed, so Windows shows "Windows protected your PC". Click "More info", then "Run anyway". The release page lists the file's SHA-256 if you want to check it first.
+- Rill needs Windows 11 (64-bit). It installs for your user account only and does not ask for an administrator password.
+- [VB-CABLE](https://www.vb-cable.com) is a free driver from VB-Audio that gives Windows the extra microphone. Rill helps you install it the first time it opens. If you like it, you can donate to its author.
+- The first time you run the installer, Windows may show "Windows protected your PC". That is because the installer has no paid digital signature. Click "More info", then "Run anyway".
 - An app you capture still plays through your speakers. Windows offers no way to silence it while it is being captured.
 - There is one virtual microphone.
 - Installing VB-CABLE can make it the default output or microphone in Windows. Rill notices and switches back with one click.
-- The interface is in English and Simplified Chinese. Settings are kept in `%APPDATA%\Rill`.
 
 ## On a Mac? Try Auvra
 
 [Auvra](https://auvra.jetstreamlabs.app/) is Rill's bigger sibling for macOS, also from Jetstream Labs. It does what Rill does and a good deal more: several virtual devices at once, an EQ, compressor and noise gate on every source, Audio Unit plug-ins, free channel routing, recording straight to a file, and scenes you switch from the menu bar.
 
+![The Auvra window on macOS](docs/auvra.png)
+
 The free edition never expires and gives you two devices with two sources each, with every feature included. The full edition is a one-time purchase. Auvra needs macOS 14.4 or later.
 
-## Build from source
+## For developers
 
 You need the .NET 10 SDK.
 
@@ -61,6 +58,8 @@ dotnet publish src/Rill.App -c Release -r win-x64 --self-contained -o artifacts/
 ```
 
 `src/Rill.Core` holds the mixing engine and runs on any system. `src/Rill.Windows` talks to Windows audio (WASAPI). `src/Rill.App` is the interface, built with Avalonia. The installer is made with Inno Setup by the Build workflow, which is started by hand.
+
+Each release lists the SHA-256 of its installer, so you can check that the file you downloaded is the one that was built.
 
 ## License
 
