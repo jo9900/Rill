@@ -180,25 +180,29 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             log.WriteLine("Left out: RILL_SOAK is not set");
             return;
         }
-        const int alone = 60, mixed = 150;
+        // A long stretch showed nothing, and the one click ever seen came soon
+        // after a start, so most of the time goes to starting again and again.
+        const int alone = 20, mixed = 20, rounds = 8, apart = 2;
 
         Process tone = StartTone();
         var source = new SourceSettings { Kind = SourceKind.App, Target = ToneApp, Volume = Loudness.Max };
         var clock = Stopwatch.StartNew();
         var events = new List<string>();
-        void Note(string text)
+        void Note(string text, double? at = null)
         {
-            lock (events) events.Add($"{clock.Elapsed.TotalSeconds,8:F2}s {text}");
+            lock (events) events.Add($"{at ?? clock.Elapsed.TotalSeconds,8:F2}s {text}");
         }
 
         // The app as Windows hands it over, before any of Rill's own work.
-        var app = new Tap((alone + mixed + 20) * AudioFormat.SampleRate, clock);
+        var app = new Tap((alone + rounds * (mixed + apart) + 20) * AudioFormat.SampleRate, clock);
         // The virtual microphone, as another program would hear it.
-        var heard = new Tap((alone + mixed + 20) * AudioFormat.SampleRate, clock);
+        var heard = new Tap((alone + rounds * (mixed + apart) + 20) * AudioFormat.SampleRate, clock);
         using var engine = new MixEngine(_backend);
         using var done = new CancellationTokenSource();
         long breaksAtStart = DriftBuffer.Breaks;
         IAudioStream? appStream = null, heardStream = null;
+        // The app joining or leaving the mix changes the sound, as it should.
+        var changes = new List<double>();
 
         var watcher = new Thread(() =>
         {
@@ -237,10 +241,18 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             watcher.Start();
             Thread.Sleep(TimeSpan.FromSeconds(alone));
 
-            Note("Rill starts mixing");
-            engine.Apply(new RillSettings { Sources = [source] });
             engine.Start();
-            Thread.Sleep(TimeSpan.FromSeconds(mixed));
+            for (int round = 0; round < rounds; round++)
+            {
+                changes.Add(clock.Elapsed.TotalSeconds);
+                Note("Rill starts mixing the app");
+                engine.Apply(new RillSettings { Sources = [source] });
+                Thread.Sleep(TimeSpan.FromSeconds(mixed));
+                changes.Add(clock.Elapsed.TotalSeconds);
+                Note("Rill stops mixing the app");
+                engine.Apply(new RillSettings());
+                Thread.Sleep(TimeSpan.FromSeconds(apart));
+            }
             Note("recording ends");
         }
         finally
@@ -254,13 +266,17 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
 
         log.WriteLine($"the tone app says: {said}");
         log.WriteLine($"breaks {DriftBuffer.Breaks - breaksAtStart}, Rill glitches {engine.Glitches}");
-        foreach (string jump in app.Jumps("app")) Note(jump);
-        foreach (string jump in heard.Jumps("microphone")) Note(jump);
+        bool Expected(double at) => changes.Any(change => at > change - 0.3 && at < change + 1);
+        foreach ((double at, double size) in app.Jumps()) Note($"JUMP in app, size {size:F4}", at);
+        foreach ((double at, double size) in heard.Jumps())
+        {
+            Note($"{(Expected(at) ? "change" : "JUMP")} in microphone, size {size:F4}", at);
+        }
         log.WriteLine($"app: {app.Summary()}");
         log.WriteLine($"microphone: {heard.Summary()}");
         foreach (string line in events.OrderBy(line => line, StringComparer.Ordinal)) log.WriteLine(line);
 
-        Assert.Empty(heard.Jumps("microphone"));
+        Assert.DoesNotContain(heard.Jumps(), jump => !Expected(jump.At));
     }
 
     /// <summary>
@@ -289,14 +305,20 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             {
                 double off = Math.Abs(_samples[i] - Turn * _samples[i - 1] + _samples[i - 2]);
                 if (off < 0.004) continue;
-                yield return (i, off);
                 // One click, not every sample of it.
-                i += AudioFormat.SampleRate / 20;
+                int end = Math.Min(_count, i + AudioFormat.SampleRate / 20);
+                for (int j = i + 1; j < end; j++)
+                {
+                    off = Math.Max(off, Math.Abs(_samples[j] - Turn * _samples[j - 1] + _samples[j - 2]));
+                }
+                yield return (i, off);
+                i = end;
             }
         }
 
-        public List<string> Jumps(string name) =>
-            [.. Find().Select(jump => $"{_startedAt + jump.At / (double)AudioFormat.SampleRate,8:F2}s JUMP in {name}, size {jump.Size:F4}")];
+        /// <summary>When each jump happened on the shared clock, and how far off the sine it was.</summary>
+        public List<(double At, double Size)> Jumps() =>
+            [.. Find().Select(jump => (_startedAt + jump.At / (double)AudioFormat.SampleRate, jump.Size))];
 
         public string Summary()
         {
