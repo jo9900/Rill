@@ -12,7 +12,6 @@ namespace Rill.App.ViewModels;
 public sealed partial class SourceViewModel : ObservableObject
 {
     private const string MicrophonePrivacy = "ms-settings:privacy-microphone";
-    private const string SoundSettings = "ms-settings:sound";
 
     private readonly MainViewModel _owner;
     private SourceStatus _status;
@@ -55,17 +54,18 @@ public sealed partial class SourceViewModel : ObservableObject
     /// <summary>True when the user has to do something.</summary>
     public bool NeedsAttention => _doubled || _status.State is SourceState.WouldLoop or SourceState.Failed;
 
-    public bool CanFix => _status.State == SourceState.WouldLoop || _status.Fault == AudioFault.AccessDenied;
+    public bool CanFix => _status.Fault == AudioFault.AccessDenied;
 
     public string StatusText => _status switch
     {
-        { State: SourceState.WouldLoop } => Text.Get("StateLoop"),
+        { State: SourceState.WouldLoop } => Text.Get(_owner.HasRealMicrophone ? "StateLoop" : "StateNoMic"),
         { State: SourceState.Failed } => FaultText(_status.Fault),
         { State: SourceState.Waiting } =>
             Text.Get(Settings.Kind == SourceKind.App ? "StateWaitingApp" : "StateWaitingDevice"),
         _ when IsMuted => Text.Get("StateMuted"),
         _ when _doubled => Text.Get("StateDoubled"),
-        { State: SourceState.Running } => Text.Get("StateLive"),
+        { State: SourceState.Running } => Text.Get(
+            HasSound ? "StateLive" : Settings.Kind == SourceKind.App ? "StateQuietApp" : "StateQuiet"),
         _ => Text.Get("StateStarting"),
     };
 
@@ -95,7 +95,17 @@ public sealed partial class SourceViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    internal void ShowLevel(double level) => Level = level;
+    /// <summary>True while sound arrives, so a silent source can say that it is silent.</summary>
+    public bool HasSound { get; private set; }
+
+    internal void ShowLevel(double level)
+    {
+        Level = level;
+        if (HasSound == level > 0) return;
+        HasSound = level > 0;
+        OnPropertyChanged(nameof(HasSound));
+        OnPropertyChanged(nameof(StatusText));
+    }
 
     [RelayCommand]
     private void ToggleMute() => Change(Settings with { Muted = !Settings.Muted });
@@ -104,8 +114,7 @@ public sealed partial class SourceViewModel : ObservableObject
     private void Remove() => _owner.Remove(this);
 
     [RelayCommand]
-    private void Fix() =>
-        _owner.Desktop.Open(_status.Fault == AudioFault.AccessDenied ? MicrophonePrivacy : SoundSettings);
+    private void Fix() => _owner.Desktop.Open(MicrophonePrivacy);
 
     private void Change(SourceSettings settings)
     {

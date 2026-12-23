@@ -15,6 +15,7 @@ internal sealed class FakeBackend : IAudioBackend
     public Dictionary<string, FakeStream> Open { get; } = [];
     public Dictionary<string, AudioFault> Refuse { get; } = [];
     public List<AudioApp> Apps { get; } = [];
+    public bool RefuseDefaults { get; set; }
     public int Attempts { get; private set; }
 
     public event Action? DevicesChanged;
@@ -24,9 +25,20 @@ internal sealed class FakeBackend : IAudioBackend
     public IReadOnlyList<AudioDevice> GetDevices() => [.. Devices];
     public IReadOnlyList<AudioApp> GetApps() => Apps;
 
-    public ILookup<string, int> FindRootProcesses(IReadOnlySet<string> executables) =>
+    public ILookup<string, int> FindAppProcesses(IReadOnlySet<string> executables) =>
         Processes.Where(process => executables.Contains(process.Executable))
             .ToLookup(process => process.Executable, process => process.Id, StringComparer.OrdinalIgnoreCase);
+
+    public void SetDefaultDevice(string deviceId)
+    {
+        if (RefuseDefaults) throw new AudioBackendException(AudioFault.Unsupported, deviceId);
+        AudioDevice chosen = Devices.First(device => device.Id == deviceId);
+        for (int i = 0; i < Devices.Count; i++)
+        {
+            if (Devices[i].Flow == chosen.Flow) Devices[i] = Devices[i] with { IsDefault = Devices[i].Id == deviceId };
+        }
+        RaiseDevicesChanged();
+    }
 
     public IAudioStream CaptureProcess(int processId, CaptureSink sink) => Start($"process {processId}", sink, null);
     public IAudioStream CaptureSystem(CaptureSink sink) => Start("system", sink, null);

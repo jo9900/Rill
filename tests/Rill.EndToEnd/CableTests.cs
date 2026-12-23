@@ -141,6 +141,12 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             float[] heard = Record(20);
             (double low, double high) = Range(heard);
             log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
+
+            // The two copies drift against each other slowly, which nobody
+            // hears. A sudden change between neighbours would be a click.
+            double[] blocks = [.. heard.Chunk(AudioFormat.PeriodFrames).Select(block => Rms(block))];
+            double step = blocks.Zip(blocks.Skip(1)).Take(blocks.Length - 2).Max(pair => Math.Abs(pair.First - pair.Second));
+            log.WriteLine($"largest step between 10 ms blocks {step:F4}");
             Assert.Equal(440, Frequency(heard), 1.0);
             Assert.True(low > ToneRms * 1.15, "The app is missing from the mix or drops out");
         }
@@ -185,5 +191,98 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         }
         StopTone(tone);
         Assert.Equal(0, peak);
+    }
+
+    [Fact]
+    public void Changes_the_default_device()
+    {
+        // The test machine has no devices but the cable's, which has two for playing.
+        AudioDevice[] outputs = [.. _backend.GetDevices().Where(device => device.Flow == DeviceFlow.Render)];
+        AudioDevice before = outputs.Single(device => device.IsDefault);
+        AudioDevice other = outputs.FirstOrDefault(device => !device.IsDefault) ?? before;
+        try
+        {
+            _backend.SetDefaultDevice(other.Id);
+            Assert.Equal(other.Id, _backend.GetDevices().Single(d => d is { Flow: DeviceFlow.Render, IsDefault: true }).Id);
+        }
+        finally
+        {
+            _backend.SetDefaultDevice(before.Id);
+        }
+        Assert.Equal(before.Id, _backend.GetDevices().Single(d => d is { Flow: DeviceFlow.Render, IsDefault: true }).Id);
+    }
+
+    /// <summary>
+    /// Apps built on WebView2, such as Tauri apps, make their sound in
+    /// helper processes that carry another name.
+    /// </summary>
+    [Theory]
+    [InlineData("tone")]
+    [InlineData("speech")]
+    public async Task Mixes_an_app_whose_sound_comes_from_a_web_page(string mode)
+    {
+        const string WebApp = "Rill.Web.exe";
+        string path = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "../../../../Rill.Web/bin/Release/net10.0-windows", WebApp));
+        using var web = Process.Start(new ProcessStartInfo(path, mode)
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+        })!;
+        var source = new SourceSettings { Kind = SourceKind.App, Target = WebApp, Volume = 100 };
+        using var engine = new MixEngine(_backend);
+        try
+        {
+            string? said = null;
+            Task<bool> started = Task.Run(() =>
+            {
+                while ((said = web.StandardOutput.ReadLine()) is not null)
+                {
+                    log.WriteLine($"page: {said}");
+                    if (said == "playing") return true;
+                    if (said.StartsWith("error")) return false;
+                }
+                return false;
+            });
+            Assert.True(await Task.WhenAny(started, Task.Delay(TimeSpan.FromSeconds(60))) == started, "The page never answered");
+            bool plays = await started;
+            if (!plays && mode == "speech")
+            {
+                log.WriteLine("This machine has no voice to read with; nothing to measure.");
+                return;
+            }
+            Assert.True(plays, said);
+            Thread.Sleep(1500);
+
+            Dictionary<int, ProcessInfo> processes = ProcessList.Snapshot().ToDictionary(process => process.Id);
+            foreach (ProcessInfo process in processes.Values.Where(p => p.Executable is WebApp or "msedgewebview2.exe"))
+            {
+                string parent = processes.TryGetValue(process.ParentId, out ProcessInfo found) ? found.Executable : "gone";
+                log.WriteLine($"process {process.Id} {process.Executable} parent {process.ParentId} {parent}");
+            }
+            foreach (AudioApp app in _backend.GetApps().Where(app => app.IsPlaying)) log.WriteLine($"playing: {app.Executable} ({app.Name})");
+
+            foreach (IGrouping<string, int> found in _backend.FindAppProcesses(new HashSet<string> { WebApp }))
+            {
+                log.WriteLine($"listening to {string.Join(", ", found)}");
+            }
+
+            engine.Apply(new RillSettings { Sources = [source] });
+            engine.Start();
+            WaitFor(() => engine.Status.Sources.GetValueOrDefault(source.Id).State == SourceState.Running);
+            Thread.Sleep(1000);
+            engine.TakeSourceLevel(source.Id);
+            Thread.Sleep(1500);
+            float level = engine.TakeSourceLevel(source.Id);
+            log.WriteLine($"level from the app {level:F4}");
+            Assert.True(level > 0.02, "Rill hears nothing from the web page of the app");
+            // Heard once, not once for each process that could have brought it along.
+            if (mode == "tone") Assert.Equal(0.25, level, 0.02);
+        }
+        finally
+        {
+            web.StandardInput.Close();
+            if (!web.WaitForExit(5000)) web.Kill(entireProcessTree: true);
+        }
     }
 }

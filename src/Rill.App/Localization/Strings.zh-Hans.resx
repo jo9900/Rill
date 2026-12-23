@@ -16,7 +16,6 @@
   <data name="Mute" xml:space="preserve"><value>静音</value></data>
   <data name="Unmute" xml:space="preserve"><value>取消静音</value></data>
   <data name="Remove" xml:space="preserve"><value>移除</value></data>
-  <data name="MixLive" xml:space="preserve"><value>正在输出</value></data>
   <data name="MixMuted" xml:space="preserve"><value>已静音</value></data>
   <data name="MixFailed" xml:space="preserve"><value>无法使用虚拟声卡</value></data>
   <data name="MixStarting" xml:space="preserve"><value>正在启动</value></data>
@@ -35,12 +34,10 @@
   <data name="Playing" xml:space="preserve"><value>正在播放</value></data>
   <data name="Added" xml:space="preserve"><value>已添加</value></data>
   <data name="NoMatches" xml:space="preserve"><value>没有找到。请先打开应用，再回来看。</value></data>
-  <data name="StateLive" xml:space="preserve"><value>已接入</value></data>
   <data name="StateMuted" xml:space="preserve"><value>已静音</value></data>
   <data name="StateStarting" xml:space="preserve"><value>正在启动</value></data>
   <data name="StateWaitingApp" xml:space="preserve"><value>等待应用打开</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>设备未连接</value></data>
-  <data name="StateLoop" xml:space="preserve"><value>Windows 默认麦克风是虚拟声卡，请在 Windows 里改回真正的麦克风。</value></data>
   <data name="StateDoubled" xml:space="preserve"><value>已经包含你单独添加的应用，它们会重复</value></data>
   <data name="FaultAccess" xml:space="preserve"><value>Windows 禁止了麦克风访问</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>设备被其他应用独占</value></data>
@@ -48,7 +45,6 @@
   <data name="FaultUnsupported" xml:space="preserve"><value>这个版本的 Windows 不支持抓取应用声音</value></data>
   <data name="FaultOther" xml:space="preserve"><value>出错了，正在重试</value></data>
   <data name="Fix" xml:space="preserve"><value>去设置</value></data>
-  <data name="DefaultOutputWarning" xml:space="preserve"><value>Windows 正把所有声音播放到虚拟声卡，所以你听不到。请把输出改回音箱或耳机。</value></data>
   <data name="OpenSoundSettings" xml:space="preserve"><value>打开声音设置</value></data>
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
   <data name="Language" xml:space="preserve"><value>语言</value></data>
@@ -69,4 +65,25 @@
   <data name="TrayOpen" xml:space="preserve"><value>打开 Rill</value></data>
   <data name="TrayMute" xml:space="preserve"><value>虚拟麦克风静音</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>退出 Rill</value></data>
+  <data name="FixTitle" xml:space="preserve"><value>先把 Windows 的声音设备改回来</value></data>
+  <data name="FixText" xml:space="preserve"><value>安装 VB-CABLE 时，Windows 把它当成了你的扬声器或麦克风。不改回来的话，你可能听不到声音，别人也听不到你。</value></data>
+  <data name="FixOutputLabel" xml:space="preserve"><value>我用它听声音</value></data>
+  <data name="FixInputLabel" xml:space="preserve"><value>我用它说话</value></data>
+  <data name="FixApply" xml:space="preserve"><value>帮我改回来</value></data>
+  <data name="FixNoOutput" xml:space="preserve"><value>没有找到扬声器或耳机。接上之后这里会出现。</value></data>
+  <data name="FixFailed" xml:space="preserve"><value>没能自动改回，请在 Windows 声音设置里手动选择。</value></data>
+  <data name="StateNoMic" xml:space="preserve"><value>没有找到麦克风，接上后会自动接入。</value></data>
+  <data name="GuideTitle" xml:space="preserve"><value>怎么用</value></data>
+  <data name="Guide1" xml:space="preserve"><value>点“添加来源”，选要让对方听到的应用，比如音乐或游戏。你的麦克风已经加好了。</value></data>
+  <data name="Guide2" xml:space="preserve"><value>打开会议、直播或语音软件的麦克风设置，选右边显示的那个名字。</value></data>
+  <data name="Guide3" xml:space="preserve"><value>对方就能同时听到你的麦克风和这些应用的声音。使用期间让 Rill 保持运行。</value></data>
+  <data name="GuideDismiss" xml:space="preserve"><value>知道了</value></data>
+  <data name="GuideShow" xml:space="preserve"><value>显示使用说明</value></data>
+  <data name="StateLoop" xml:space="preserve"><value>等上面把麦克风改回来</value></data>
+  <data name="MixLive" xml:space="preserve"><value>正在输出声音</value></data>
+  <data name="MixQuiet" xml:space="preserve"><value>已就绪，现在没有声音</value></data>
+  <data name="StateLive" xml:space="preserve"><value>有声音，已传给虚拟麦克风</value></data>
+  <data name="StateQuiet" xml:space="preserve"><value>已接入，现在没有声音</value></data>
+  <data name="StateQuietApp" xml:space="preserve"><value>已接入，但这个应用现在没有出声</value></data>
+  <data name="Guide4" xml:space="preserve"><value>自查：来源出声时，这里的音量条会动。条在动但对方软件没声音，说明那边的麦克风没选对。</value></data>
 </root>

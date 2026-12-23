@@ -166,11 +166,71 @@ public sealed class WindowTests : IDisposable
             ],
         });
         Assert.All([0, 1, 3], i => Assert.True(_model!.Sources[i].NeedsAttention));
-        Assert.True(_model!.ShowsDefaultOutputWarning);
+        Assert.True(_model!.NeedsFix);
+        Assert.False(_model.ShowsGuide);
         Assert.NotNull(_model.MonitorProblem);
         Snapshot(window, $"problems-{language}");
         _model.Sources[1].FixCommand.Execute(null);
         Assert.Equal(["ms-settings:privacy-microphone"], _desktop.Opened);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("zh-Hans", false)]
+    [InlineData("en", true)]
+    public async Task Gives_windows_back_the_real_devices(string language, bool dark)
+    {
+        // What a computer looks like right after VB-CABLE was installed.
+        AudioDevice screen = FakeBackend.Speakers with { Id = "screen", Name = "DELL S2721QS (NVIDIA High Definition Audio)", IsDefault = false };
+        _backend.Devices.Clear();
+        _backend.Devices.AddRange([
+            screen, FakeBackend.Speakers with { IsDefault = false }, FakeBackend.CableIn with { IsDefault = true },
+            FakeBackend.CableOut with { IsDefault = true }, FakeBackend.Microphone with { IsDefault = false }]);
+        MainWindow window = Open(RillSettings.Initial with { Language = language }, dark);
+        Snapshot(window, $"fix-{language}");
+        Assert.True(_model!.NeedsFix);
+        Assert.Equal("speakers", _model.FixOutput!.Id);
+        Assert.Equal("mic", _model.FixInput!.Id);
+        Assert.Equal(SourceState.WouldLoop, _engine.Status.Sources.Values.Single().State);
+
+        await _model.FixDefaultsCommand.ExecuteAsync(null);
+        Step();
+        Assert.False(_model.NeedsFix);
+        Assert.True(_model.ShowsGuide);
+        Assert.True(_model.Sources[0].IsLive);
+        Assert.Equal(["speakers", "mic"], _backend.Devices.Where(device => device.IsDefault).Select(device => device.Id));
+        Snapshot(window, $"guide-{language}");
+
+        _model.DismissGuideCommand.Execute(null);
+        Assert.False(_model.ShowsGuide);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Says_so_when_windows_refuses_the_change()
+    {
+        _backend.Devices.Remove(FakeBackend.CableIn);
+        _backend.Devices.Add(FakeBackend.CableIn with { IsDefault = true });
+        _backend.Devices.Remove(FakeBackend.Speakers);
+        _backend.Devices.Add(FakeBackend.Speakers with { IsDefault = false });
+        _backend.RefuseDefaults = true;
+        MainWindow window = Open(RillSettings.Initial);
+        Assert.False(_model!.ShowsFixInput);
+        await _model.FixDefaultsCommand.ExecuteAsync(null);
+        Assert.True(_model.FixFailed);
+        Assert.True(_model.NeedsFix);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Does_not_ask_for_a_microphone_that_does_not_exist()
+    {
+        _backend.Devices.Remove(FakeBackend.Microphone);
+        _backend.Devices.Remove(FakeBackend.CableOut);
+        _backend.Devices.Add(FakeBackend.CableOut with { IsDefault = true });
+        MainWindow window = Open(RillSettings.Initial with { Language = "en" });
+        Assert.False(_model!.NeedsFix);
+        Assert.StartsWith("No microphone found", _model.Sources[0].StatusText);
         window.Close();
     }
 

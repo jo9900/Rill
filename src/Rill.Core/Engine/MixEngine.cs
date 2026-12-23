@@ -12,6 +12,7 @@ namespace Rill.Core.Engine;
 public sealed class MixEngine : IDisposable
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan AppInterval = TimeSpan.FromMilliseconds(250);
 
     private static readonly int BufferFrames = DriftBuffer.TargetFill(
         AudioFormat.PeriodFrames, AudioFormat.PeriodFrames, AudioFormat.SampleRate);
@@ -109,6 +110,8 @@ public sealed class MixEngine : IDisposable
             CableOutput = cable is null ? null : FindRecordingSide(cable),
             CableIsDefaultOutput = _devices.Any(device =>
                 device is { Flow: DeviceFlow.Render, IsDefault: true, IsVirtualCable: true }),
+            CableIsDefaultInput = _devices.Any(device =>
+                device is { Flow: DeviceFlow.Capture, IsDefault: true, IsVirtualCable: true }),
             Monitor = monitor,
             Sources = settings.Sources.ToDictionary(source => source.Id, source => _sources[source.Id].Status),
             Devices = _devices,
@@ -129,7 +132,10 @@ public sealed class MixEngine : IDisposable
                 // its audio service restarts. The next round tries again.
                 Journal.Write(exception.ToString());
             }
-            _wake.WaitOne(Interval);
+            // An app can start playing from a process that did not exist a
+            // moment ago, and its first words should not be lost.
+            bool watchesApps = Volatile.Read(ref _settings).Sources.Any(source => source.Kind == SourceKind.App);
+            _wake.WaitOne(watchesApps ? AppInterval : Interval);
         }
     }
 
@@ -222,7 +228,7 @@ public sealed class MixEngine : IDisposable
             .Select(source => source.Target!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         ILookup<string, int>? processes =
-            cableAvailable && executables.Count > 0 ? _backend.FindRootProcesses(executables) : null;
+            cableAvailable && executables.Count > 0 ? _backend.FindAppProcesses(executables) : null;
 
         foreach (SourceSettings source in settings.Sources)
         {

@@ -40,6 +40,9 @@ public sealed record EngineStatus
     /// <summary>True when Windows plays all sound into the cable, so the user hears nothing.</summary>
     public bool CableIsDefaultOutput { get; init; }
 
+    /// <summary>True when Windows hands the cable to apps as the microphone, so nobody hears the user.</summary>
+    public bool CableIsDefaultInput { get; init; }
+
     public SourceStatus Monitor { get; init; }
     public IReadOnlyDictionary<Guid, SourceStatus> Sources { get; init; } = new Dictionary<Guid, SourceStatus>();
     public IReadOnlyList<AudioDevice> Devices { get; init; } = [];
