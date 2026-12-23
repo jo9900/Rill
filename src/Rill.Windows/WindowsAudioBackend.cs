@@ -19,6 +19,7 @@ public sealed class WindowsAudioBackend : IAudioBackend
         "ShellExperienceHost.exe", "StartMenuExperienceHost.exe", "SearchHost.exe", "svchost.exe", "[System Process]",
     };
 
+    private readonly HashSet<int> _players = [];
     private readonly IMMDeviceEnumerator _enumerator = CreateEnumerator();
     private readonly NotificationClient _notifications;
 
@@ -43,17 +44,44 @@ public sealed class WindowsAudioBackend : IAudioBackend
             }
             foreach (IMMDevice device in ActiveEndpoints(enumerator, flow))
             {
-                // A device can vanish while the list is being read.
-                if (device.GetId(out string id) < 0 || device.OpenPropertyStore(ReadAccess, out IPropertyStore store) < 0) continue;
-                devices.Add(new AudioDevice(
-                    id,
-                    ReadString(store, PropertyKey.FriendlyName),
-                    ReadString(store, PropertyKey.AdapterName),
-                    flow == EDataFlow.Render ? DeviceFlow.Render : DeviceFlow.Capture,
-                    id == defaultId));
+                if (Describe(device, flow, defaultId) is { } described) devices.Add(described);
             }
         }
         return devices;
+    }
+
+    public void SetDefaultDevice(string deviceId)
+    {
+        AudioDevice device = GetDevices().FirstOrDefault(d => d.Id == deviceId)
+            ?? throw new AudioBackendException(AudioFault.DeviceLost, "The device is gone");
+        EDataFlow flow = device.Flow == DeviceFlow.Render ? EDataFlow.Render : EDataFlow.Capture;
+        try
+        {
+            var policy = (IPolicyConfig)new PolicyConfigClient();
+            Check(policy.SetDefaultEndpoint(deviceId, ERole.Console), "SetDefaultEndpoint");
+            Check(policy.SetDefaultEndpoint(deviceId, ERole.Multimedia), "SetDefaultEndpoint");
+
+            // Someone may have picked a headset for calls on purpose.
+            bool callsUseCable = CreateEnumerator().GetDefaultAudioEndpoint(flow, ERole.Communications, out IMMDevice calls) >= 0
+                && Describe(calls, flow, null) is { IsVirtualCable: true };
+            if (callsUseCable) Check(policy.SetDefaultEndpoint(deviceId, ERole.Communications), "SetDefaultEndpoint");
+        }
+        catch (Exception exception) when (exception is COMException or InvalidCastException)
+        {
+            throw new AudioBackendException(AudioFault.Unsupported, exception.Message);
+        }
+    }
+
+    private static AudioDevice? Describe(IMMDevice device, EDataFlow flow, string? defaultId)
+    {
+        // A device can vanish while it is being read.
+        if (device.GetId(out string id) < 0 || device.OpenPropertyStore(ReadAccess, out IPropertyStore store) < 0) return null;
+        return new AudioDevice(
+            id,
+            ReadString(store, PropertyKey.FriendlyName),
+            ReadString(store, PropertyKey.AdapterName),
+            flow == EDataFlow.Render ? DeviceFlow.Render : DeviceFlow.Capture,
+            id == defaultId);
     }
 
     public IReadOnlyList<AudioApp> GetApps()
@@ -82,8 +110,25 @@ public sealed class WindowsAudioBackend : IAudioBackend
         ];
     }
 
-    public ILookup<string, int> FindRootProcesses(IReadOnlySet<string> executables) =>
-        ProcessList.Roots(ProcessList.Snapshot(), executables);
+    public ILookup<string, int> FindAppProcesses(IReadOnlySet<string> executables)
+    {
+        List<ProcessInfo> processes = ProcessList.Snapshot();
+        lock (_players)
+        {
+            // A process that played once will play again, and waiting for it
+            // to show up a second time would cut off the start of the sound.
+            _players.IntersectWith(processes.Select(process => process.Id));
+            try
+            {
+                _players.UnionWith(GetSessions().Keys);
+            }
+            catch (Exception exception) when (exception is COMException or AudioBackendException)
+            {
+                // Devices come and go; the next round reads them again.
+            }
+            return ProcessList.Targets(processes, executables, _players);
+        }
+    }
 
     public IAudioStream CaptureProcess(int processId, CaptureSink sink) =>
         new CaptureStream(() => ProcessLoopback.Activate(processId, exclude: false), StreamFlags.Loopback, sink);
@@ -132,7 +177,7 @@ public sealed class WindowsAudioBackend : IAudioBackend
     }
 
     /// <summary>Processes with an audio session, and whether they are playing right now.</summary>
-    private static Dictionary<int, bool> GetSessions()
+    internal static Dictionary<int, bool> GetSessions()
     {
         var playing = new Dictionary<int, bool>();
         foreach (IMMDevice device in ActiveEndpoints(CreateEnumerator(), EDataFlow.Render))

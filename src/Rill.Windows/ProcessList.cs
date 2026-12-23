@@ -34,15 +34,45 @@ internal static unsafe class ProcessList
         return processes;
     }
 
-    /// <summary>Processes of the wanted apps whose parent is not the same app.</summary>
-    public static ILookup<string, int> Roots(IEnumerable<ProcessInfo> processes, IReadOnlySet<string> executables)
+    /// <summary>
+    /// The processes to listen to for each wanted app. Windows promises the
+    /// sound of a process and everything it started, but in practice it stops
+    /// at the processes that the process started itself. Apps built on a
+    /// browser play from further down, so those players are added one by one.
+    /// </summary>
+    /// <param name="players">Processes that have played sound.</param>
+    public static ILookup<string, int> Targets(
+        IEnumerable<ProcessInfo> processes, IReadOnlySet<string> executables, IReadOnlySet<int> players)
     {
-        ProcessInfo[] wanted = [.. processes.Where(process => executables.Contains(process.Executable))];
-        Dictionary<int, string> names = wanted.ToDictionary(process => process.Id, process => process.Executable);
-        return wanted
-            .Where(process => !(names.TryGetValue(process.ParentId, out string? parent)
-                && parent.Equals(process.Executable, StringComparison.OrdinalIgnoreCase)))
-            .ToLookup(process => process.Executable, process => process.Id, StringComparer.OrdinalIgnoreCase);
+        ProcessInfo[] all = [.. processes];
+        Dictionary<int, ProcessInfo> byId = [];
+        foreach (ProcessInfo process in all) byId[process.Id] = process;
+        ILookup<int, ProcessInfo> children = all.Where(process => process.Id != process.ParentId).ToLookup(process => process.ParentId);
+
+        var targets = new List<(string Executable, int Id)>();
+        foreach (ProcessInfo root in all.Where(process => executables.Contains(process.Executable)))
+        {
+            bool startedBySameApp = byId.TryGetValue(root.ParentId, out ProcessInfo parent)
+                && parent.Executable.Equals(root.Executable, StringComparison.OrdinalIgnoreCase);
+            if (startedBySameApp) continue;
+
+            HashSet<int> chosen = [root.Id];
+            HashSet<int> seen = [root.Id];
+            var queue = new Queue<ProcessInfo>([root]);
+            while (queue.Count > 0)
+            {
+                ProcessInfo current = queue.Dequeue();
+                // Listening to the parent already brings this one along.
+                if (players.Contains(current.Id) && !chosen.Contains(current.ParentId)) chosen.Add(current.Id);
+                foreach (ProcessInfo child in children[current.Id])
+                {
+                    // Process numbers are reused, so a stale parent can close a loop.
+                    if (seen.Add(child.Id)) queue.Enqueue(child);
+                }
+            }
+            targets.AddRange(chosen.Select(id => (root.Executable, id)));
+        }
+        return targets.ToLookup(target => target.Executable, target => target.Id, StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>Processes that own a window the user can see.</summary>
