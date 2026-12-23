@@ -8,6 +8,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <ProjectReference Include="../../src/Rill.Windows/Rill.Windows.csproj" />
     <ProjectReference Include="../Rill.Tone/Rill.Tone.csproj" />
+    <ProjectReference Include="../Rill.Web/Rill.Web.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
