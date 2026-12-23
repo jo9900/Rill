@@ -2,6 +2,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rill.App.Localization;
+using Rill.Core;
 using Rill.Core.Engine;
 using Rill.Core.Settings;
 
@@ -46,8 +47,10 @@ public sealed partial class PickerViewModel(MainViewModel owner, IAudioBackend b
         {
             _apps = await Task.Run(backend.GetApps);
         }
-        catch (AudioBackendException)
+        catch (Exception exception)
         {
+            // The list is a convenience; devices can still be picked.
+            Journal.Write(exception.ToString());
             _apps = [];
         }
         IsLoading = false;

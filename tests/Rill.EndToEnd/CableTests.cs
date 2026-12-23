@@ -28,16 +28,19 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
     /// <summary>Records what an app would hear from the virtual microphone. Left channel only.</summary>
     private float[] Record(double seconds)
     {
-        var samples = new List<float>();
-        using (_backend.CaptureDevice(CableOutput.Id, block =>
+        // Filled without allocating, so that this test does not disturb the audio it measures.
+        var samples = new float[(int)((seconds + 1) * AudioFormat.SampleRate)];
+        int count = 0;
+        using (IAudioStream capture = _backend.CaptureDevice(CableOutput.Id, block =>
         {
-            for (int i = 0; i < block.Length; i += AudioFormat.Channels) samples.Add(block[i]);
+            for (int i = 0; i < block.Length && count < samples.Length; i += AudioFormat.Channels) samples[count++] = block[i];
         }))
         {
             Thread.Sleep(TimeSpan.FromSeconds(seconds + 0.5));
+            log.WriteLine($"capture glitches {capture.Glitches}");
         }
         // The first moments belong to the devices starting up.
-        return [.. samples.Skip(AudioFormat.SampleRate / 4).Take((int)(seconds * AudioFormat.SampleRate))];
+        return [.. samples.Take(count).Skip(AudioFormat.SampleRate / 4).Take((int)(seconds * AudioFormat.SampleRate))];
     }
 
     private static double Rms(ReadOnlySpan<float> samples)
@@ -107,6 +110,7 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         });
         float[] heard = Record(5);
         (double low, double high) = Range(heard);
+        log.WriteLine($"render glitches {stream.Glitches}");
         log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
         Assert.Equal(1000, Frequency(heard), 2.0);
         Assert.Equal(ToneRms, Rms(heard), 0.01);
@@ -155,13 +159,31 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
     [Fact]
     public void Captures_all_computer_sound()
     {
+        // The listener runs as a process of its own: Windows leaves the
+        // listening process and everything it started out of what it hears,
+        // and the tone is started by this process.
+        Process tone = StartTone();
+        using var listener = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, ToneApp), "listen")
+        {
+            RedirectStandardOutput = true,
+        })!;
+        string heard = listener.StandardOutput.ReadToEnd();
+        Assert.True(listener.WaitForExit(10000));
+        StopTone(tone);
+        Assert.Equal(0.25, double.Parse(heard, System.Globalization.CultureInfo.InvariantCulture), 0.03);
+    }
+
+    [Fact]
+    public void Leaves_its_own_sound_out_of_the_computer_sound()
+    {
+        // Otherwise the monitor would feed the mix back into itself.
         Process tone = StartTone();
         float peak = 0;
-        using (_backend.CaptureSystem(block => { foreach (float sample in block) peak = Math.Max(peak, sample); }))
+        using (_backend.CaptureSystem(block => { foreach (float sample in block) peak = Math.Max(peak, Math.Abs(sample)); }))
         {
             Thread.Sleep(1500);
         }
         StopTone(tone);
-        Assert.Equal(0.25, peak, 0.03);
+        Assert.Equal(0, peak);
     }
 }

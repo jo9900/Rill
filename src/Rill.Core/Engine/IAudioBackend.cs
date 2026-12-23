@@ -45,6 +45,9 @@ public interface IAudioStream : IDisposable
 {
     /// <summary>Set once the stream has stopped by itself, for example because its device was unplugged.</summary>
     AudioFault Fault { get; }
+
+    /// <summary>How often audio was lost because this stream's thread came too late.</summary>
+    long Glitches { get; }
 }
 
 /// <summary>What the engine needs from the operating system. Streams are 48 kHz stereo float.</summary>
