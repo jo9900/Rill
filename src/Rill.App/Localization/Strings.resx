@@ -38,7 +38,7 @@
   <data name="StateWaitingApp" xml:space="preserve"><value>Waiting for the app to open</value></data>
   <data name="StateWaitingDevice" xml:space="preserve"><value>Device not connected</value></data>
   <data name="StateDoubled" xml:space="preserve"><value>Plays twice with the apps you added</value></data>
-  <data name="FaultAccess" xml:space="preserve"><value>Blocked by Windows</value></data>
+  <data name="FaultAccess" xml:space="preserve"><value>Blocked</value></data>
   <data name="FaultBusy" xml:space="preserve"><value>Another app has this device to itself</value></data>
   <data name="FaultLost" xml:space="preserve"><value>Lost the device, trying again</value></data>
   <data name="FaultUnsupported" xml:space="preserve"><value>This version of Windows can't capture apps</value></data>
