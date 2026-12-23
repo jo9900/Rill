@@ -4,6 +4,11 @@ name: Build
 # someone starts it.
 on:
   workflow_dispatch:
+    inputs:
+      soak:
+        description: Also listen for clicks for a few minutes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,7 +68,9 @@ jobs:
             Start-Process "$env:RUNNER_TEMP\webview2.exe" -ArgumentList '/silent', '/install' -Wait
           }
       - name: Tests with real audio
-        run: dotnet test tests/Rill.EndToEnd -c Release --no-build --logger "console;verbosity=detailed"
+        run: |
+          if ("${{ inputs.soak }}" -eq "true") { $env:RILL_SOAK = "1" }
+          dotnet test tests/Rill.EndToEnd -c Release --no-build --logger "console;verbosity=detailed"
       - name: Start with the driver
         run: ./scripts/screenshot.ps1 -App artifacts/app/Rill.exe -Picture artifacts/pictures/real-mix.png
       - name: Installer
