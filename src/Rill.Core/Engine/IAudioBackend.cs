@@ -60,10 +60,11 @@ public interface IAudioBackend : IDisposable
     IReadOnlyList<AudioApp> GetApps();
 
     /// <summary>
-    /// For each executable name, the processes that were not started by
-    /// another process of the same app. Capturing those covers their children.
+    /// For each executable name, the processes to listen to so that all of
+    /// the app is heard once: where it was started, and wherever further
+    /// down it plays sound.
     /// </summary>
-    ILookup<string, int> FindRootProcesses(IReadOnlySet<string> executables);
+    ILookup<string, int> FindAppProcesses(IReadOnlySet<string> executables);
 
     /// <summary>
     /// Makes a device the one Windows uses for playing or recording. Calls

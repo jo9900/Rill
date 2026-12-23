@@ -262,19 +262,9 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             }
             foreach (AudioApp app in _backend.GetApps().Where(app => app.IsPlaying)) log.WriteLine($"playing: {app.Executable} ({app.Name})");
 
-            Dictionary<int, bool> sessions = WindowsAudioBackend.GetSessions();
-            foreach (ProcessInfo process in processes.Values.Where(p => p.Executable is WebApp or "msedgewebview2.exe"))
+            foreach (IGrouping<string, int> found in _backend.FindAppProcesses(new HashSet<string> { WebApp }))
             {
-                float peak = 0;
-                using (_backend.CaptureProcess(process.Id, block =>
-                {
-                    foreach (float sample in block) peak = Math.Max(peak, Math.Abs(sample));
-                }))
-                {
-                    Thread.Sleep(700);
-                }
-                string session = sessions.TryGetValue(process.Id, out bool active) ? (active ? "active session" : "idle session") : "no session";
-                log.WriteLine($"listening to {process.Id} alone: peak {peak:F4}, {session}");
+                log.WriteLine($"listening to {string.Join(", ", found)}");
             }
 
             engine.Apply(new RillSettings { Sources = [source] });
@@ -286,6 +276,8 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             float level = engine.TakeSourceLevel(source.Id);
             log.WriteLine($"level from the app {level:F4}");
             Assert.True(level > 0.02, "Rill hears nothing from the web page of the app");
+            // Heard once, not once for each process that could have brought it along.
+            if (mode == "tone") Assert.Equal(0.25, level, 0.02);
         }
         finally
         {

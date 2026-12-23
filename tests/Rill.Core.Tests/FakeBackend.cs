@@ -25,7 +25,7 @@ internal sealed class FakeBackend : IAudioBackend
     public IReadOnlyList<AudioDevice> GetDevices() => [.. Devices];
     public IReadOnlyList<AudioApp> GetApps() => Apps;
 
-    public ILookup<string, int> FindRootProcesses(IReadOnlySet<string> executables) =>
+    public ILookup<string, int> FindAppProcesses(IReadOnlySet<string> executables) =>
         Processes.Where(process => executables.Contains(process.Executable))
             .ToLookup(process => process.Executable, process => process.Id, StringComparer.OrdinalIgnoreCase);
 
