@@ -141,6 +141,12 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
             float[] heard = Record(20);
             (double low, double high) = Range(heard);
             log.WriteLine($"rms {Rms(heard):F4} frequency {Frequency(heard):F1} range {low:F4}..{high:F4}");
+
+            // The two copies drift against each other slowly, which nobody
+            // hears. A sudden change between neighbours would be a click.
+            double[] blocks = [.. heard.Chunk(AudioFormat.PeriodFrames).Select(block => Rms(block))];
+            double step = blocks.Zip(blocks.Skip(1)).Take(blocks.Length - 2).Max(pair => Math.Abs(pair.First - pair.Second));
+            log.WriteLine($"largest step between 10 ms blocks {step:F4}");
             Assert.Equal(440, Frequency(heard), 1.0);
             Assert.True(low > ToneRms * 1.15, "The app is missing from the mix or drops out");
         }

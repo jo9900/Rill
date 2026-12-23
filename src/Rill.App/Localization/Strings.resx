@@ -81,7 +81,7 @@
   <data name="GuideShow" xml:space="preserve"><value>Show how it works</value></data>
   <data name="StateLoop" xml:space="preserve"><value>Waiting for the microphone to be switched back above</value></data>
   <data name="MixLive" xml:space="preserve"><value>Sending sound</value></data>
-  <data name="MixQuiet" xml:space="preserve"><value>Ready. Nothing is making sound right now</value></data>
+  <data name="MixQuiet" xml:space="preserve"><value>Ready, no sound right now</value></data>
   <data name="StateLive" xml:space="preserve"><value>Sound is coming in</value></data>
   <data name="StateQuiet" xml:space="preserve"><value>Connected, silent right now</value></data>
   <data name="StateQuietApp" xml:space="preserve"><value>Connected, but this app is not playing anything right now</value></data>
