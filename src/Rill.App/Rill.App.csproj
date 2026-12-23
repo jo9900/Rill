@@ -24,5 +24,9 @@
     <AvaloniaResource Include="Assets/**" />
     <EmbeddedResource Update="Localization/Strings.resx" LogicalName="Rill.App.Localization.Strings.resources" />
     <EmbeddedResource Update="Localization/Strings.zh-Hans.resx" LogicalName="Rill.App.Localization.Strings.zh-Hans.resources" />
+    <!-- The license texts travel with the published app and so with the installer. -->
+    <Content Include="../../LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../NOTICE" Link="NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

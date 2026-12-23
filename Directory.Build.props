@@ -6,6 +6,9 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Version>0.2.1</Version>
+    <Company>Jetstream Labs</Company>
+    <Authors>Jetstream Labs</Authors>
+    <Copyright>Copyright 2026 Jetstream Labs</Copyright>
     <NuGetAudit>true</NuGetAudit>
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
