@@ -19,6 +19,7 @@ public sealed class WindowsAudioBackend : IAudioBackend
         "ShellExperienceHost.exe", "StartMenuExperienceHost.exe", "SearchHost.exe", "svchost.exe", "[System Process]",
     };
 
+    private readonly HashSet<int> _players = [];
     private readonly IMMDeviceEnumerator _enumerator = CreateEnumerator();
     private readonly NotificationClient _notifications;
 
@@ -109,8 +110,25 @@ public sealed class WindowsAudioBackend : IAudioBackend
         ];
     }
 
-    public ILookup<string, int> FindRootProcesses(IReadOnlySet<string> executables) =>
-        ProcessList.Roots(ProcessList.Snapshot(), executables);
+    public ILookup<string, int> FindAppProcesses(IReadOnlySet<string> executables)
+    {
+        List<ProcessInfo> processes = ProcessList.Snapshot();
+        lock (_players)
+        {
+            // A process that played once will play again, and waiting for it
+            // to show up a second time would cut off the start of the sound.
+            _players.IntersectWith(processes.Select(process => process.Id));
+            try
+            {
+                _players.UnionWith(GetSessions().Keys);
+            }
+            catch (Exception exception) when (exception is COMException or AudioBackendException)
+            {
+                // Devices come and go; the next round reads them again.
+            }
+            return ProcessList.Targets(processes, executables, _players);
+        }
+    }
 
     public IAudioStream CaptureProcess(int processId, CaptureSink sink) =>
         new CaptureStream(() => ProcessLoopback.Activate(processId, exclude: false), StreamFlags.Loopback, sink);
