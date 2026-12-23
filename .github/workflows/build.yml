@@ -51,6 +51,17 @@ jobs:
               Set-ItemProperty $path -Name Value -Value Allow
             }
           }
+      - name: WebView2
+        run: |
+          $keys = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}',
+                  'HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $found = $keys | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($found) { "WebView2 $((Get-ItemProperty $found).pv)" }
+          else {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:RUNNER_TEMP\webview2.exe"
+            (Get-AuthenticodeSignature "$env:RUNNER_TEMP\webview2.exe").SignerCertificate.Subject
+            Start-Process "$env:RUNNER_TEMP\webview2.exe" -ArgumentList '/silent', '/install' -Wait
+          }
       - name: Tests with real audio
         run: dotnet test tests/Rill.EndToEnd -c Release --no-build --logger "console;verbosity=detailed"
       - name: Start with the driver

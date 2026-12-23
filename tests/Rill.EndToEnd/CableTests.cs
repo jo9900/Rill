@@ -211,4 +211,71 @@ public sealed class CableTests(ITestOutputHelper log) : IDisposable
         }
         Assert.Equal(before.Id, _backend.GetDevices().Single(d => d is { Flow: DeviceFlow.Render, IsDefault: true }).Id);
     }
+
+    /// <summary>
+    /// Apps built on WebView2, such as Tauri apps, make their sound in
+    /// helper processes that carry another name.
+    /// </summary>
+    [Theory]
+    [InlineData("tone")]
+    [InlineData("speech")]
+    public async Task Mixes_an_app_whose_sound_comes_from_a_web_page(string mode)
+    {
+        const string WebApp = "Rill.Web.exe";
+        string path = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "../../../../Rill.Web/bin/Release/net10.0-windows", WebApp));
+        using var web = Process.Start(new ProcessStartInfo(path, mode)
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+        })!;
+        var source = new SourceSettings { Kind = SourceKind.App, Target = WebApp, Volume = 100 };
+        using var engine = new MixEngine(_backend);
+        try
+        {
+            string? said = null;
+            Task<bool> started = Task.Run(() =>
+            {
+                while ((said = web.StandardOutput.ReadLine()) is not null)
+                {
+                    log.WriteLine($"page: {said}");
+                    if (said == "playing") return true;
+                    if (said.StartsWith("error")) return false;
+                }
+                return false;
+            });
+            Assert.True(await Task.WhenAny(started, Task.Delay(TimeSpan.FromSeconds(60))) == started, "The page never answered");
+            bool plays = await started;
+            if (!plays && mode == "speech")
+            {
+                log.WriteLine("This machine has no voice to read with; nothing to measure.");
+                return;
+            }
+            Assert.True(plays, said);
+            Thread.Sleep(1500);
+
+            Dictionary<int, ProcessInfo> processes = ProcessList.Snapshot().ToDictionary(process => process.Id);
+            foreach (ProcessInfo process in processes.Values.Where(p => p.Executable is WebApp or "msedgewebview2.exe"))
+            {
+                string parent = processes.TryGetValue(process.ParentId, out ProcessInfo found) ? found.Executable : "gone";
+                log.WriteLine($"process {process.Id} {process.Executable} parent {process.ParentId} {parent}");
+            }
+            foreach (AudioApp app in _backend.GetApps().Where(app => app.IsPlaying)) log.WriteLine($"playing: {app.Executable} ({app.Name})");
+
+            engine.Apply(new RillSettings { Sources = [source] });
+            engine.Start();
+            WaitFor(() => engine.Status.Sources.GetValueOrDefault(source.Id).State == SourceState.Running);
+            Thread.Sleep(1000);
+            engine.TakeSourceLevel(source.Id);
+            Thread.Sleep(1500);
+            float level = engine.TakeSourceLevel(source.Id);
+            log.WriteLine($"level from the app {level:F4}");
+            Assert.True(level > 0.02, "Rill hears nothing from the web page of the app");
+        }
+        finally
+        {
+            web.StandardInput.Close();
+            if (!web.WaitForExit(5000)) web.Kill(entireProcessTree: true);
+        }
+    }
 }
