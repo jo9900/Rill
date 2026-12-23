@@ -159,7 +159,7 @@ public sealed class WindowsAudioBackend : IAudioBackend
     }
 
     /// <summary>Processes with an audio session, and whether they are playing right now.</summary>
-    private static Dictionary<int, bool> GetSessions()
+    internal static Dictionary<int, bool> GetSessions()
     {
         var playing = new Dictionary<int, bool>();
         foreach (IMMDevice device in ActiveEndpoints(CreateEnumerator(), EDataFlow.Render))
