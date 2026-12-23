@@ -127,7 +127,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string MixStatusText => _status.Cable switch
     {
         CableState.Failed => Text.Get("MixFailed"),
-        CableState.Running => Text.Get(IsMuted ? "MixMuted" : "MixLive"),
+        CableState.Running => Text.Get(IsMuted ? "MixMuted" : Level > 0 ? "MixLive" : "MixQuiet"),
         _ => Text.Get("MixStarting"),
     };
 
@@ -220,7 +220,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Moves the meters. Called about 30 times a second while the window is visible.</summary>
     public void UpdateLevels()
     {
+        bool heard = Level > 0;
         Level = Next(Level, _engine.TakeMixLevel());
+        if (heard != Level > 0) OnPropertyChanged(nameof(MixStatusText));
         foreach (SourceViewModel source in Sources)
         {
             source.ShowLevel(Next(source.Level, _engine.TakeSourceLevel(source.Settings.Id)));

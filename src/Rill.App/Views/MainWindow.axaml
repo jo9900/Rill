@@ -136,6 +136,7 @@
               <TextBlock Text="3" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
               <TextBlock Grid.Column="1" Text="{l:Text Guide3}" TextWrapping="Wrap" />
             </Grid>
+            <TextBlock Classes="soft" Text="{l:Text Guide4}" TextWrapping="Wrap" Margin="24,0,0,0" />
           </StackPanel>
           <Button Grid.Column="1" Content="{l:Text GuideDismiss}" Command="{Binding DismissGuideCommand}" CornerRadius="8"
                   VerticalAlignment="Top" Margin="14,0,0,0" />
