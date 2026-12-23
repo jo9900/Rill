@@ -170,7 +170,9 @@ internal sealed unsafe class RenderStream : WasapiStream
     private const uint Silent = 0x2;
 
     // Whatever is queued here is delay, so this stays short.
-    private const long BufferDuration = 200_000; // 20 ms
+    // The thread may be late by this much, less one period, before the device
+    // runs dry and the listener hears a gap.
+    private const long BufferDuration = 400_000; // 40 ms
 
     private readonly RenderSource _source;
     private IAudioRenderClient? _render;

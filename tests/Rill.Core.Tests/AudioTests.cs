@@ -201,6 +201,40 @@ public class AudioTests
     }
 
     [Fact]
+    public void Sound_that_is_already_playing_comes_up_gently()
+    {
+        var input = new DriftBuffer(AudioFormat.Channels, 600);
+        var output = new float[Block * AudioFormat.Channels];
+        float largest = 0, last = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            // Silence first, as Windows gives it, then sound at full level.
+            input.Write(Constant(i < 5 ? 0 : 0.5f));
+            input.Read(output);
+            largest = Math.Max(largest, Math.Max(LargestStep(output), Math.Abs(output[0] - last)));
+            last = output[^AudioFormat.Channels];
+        }
+        Assert.Equal(0.5f, last, 0.001f);
+        Assert.True(largest < 0.01f, $"Jumped by {largest}");
+    }
+
+    [Fact]
+    public void Running_dry_fades_instead_of_cutting()
+    {
+        var input = new DriftBuffer(AudioFormat.Channels, 600);
+        var output = new float[Block * AudioFormat.Channels];
+        for (int i = 0; i < 20; i++) { input.Write(Constant(0.5f)); input.Read(output); }
+        float last = output[^AudioFormat.Channels];
+        Assert.Equal(0.5f, last, 0.001f);
+
+        long breaks = DriftBuffer.Breaks;
+        input.Read(output);
+        Assert.Equal(breaks + 1, DriftBuffer.Breaks);
+        Assert.True(Math.Max(LargestStep(output), Math.Abs(output[0] - last)) < 0.01f);
+        Assert.Equal(0, output[^1]);
+    }
+
+    [Fact]
     public void Rendering_does_not_allocate()
     {
         var bus = new MixBus();
