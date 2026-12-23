@@ -10,7 +10,7 @@ namespace Rill.Core.Audio;
 /// <remarks>
 /// The reader nudges its resampling ratio by up to half a percent to hold the
 /// amount of buffered audio at a target, so clocks that drift apart never run
-/// the buffer dry or full. Ported from Auvra.
+/// the buffer dry or full.
 /// </remarks>
 public sealed class DriftBuffer
 {
