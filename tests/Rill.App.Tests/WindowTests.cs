@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -64,6 +65,11 @@ public sealed class WindowTests : IDisposable
         _model = new MainViewModel(_engine, _backend, _store, new IconStore(_folder), _desktop);
         var window = new MainWindow { DataContext = _model };
         window.Show();
+        // RILL_SCALE draws everything as on a display set to that scale, such as 1.25 or 1.5.
+        if (double.TryParse(Environment.GetEnvironmentVariable("RILL_SCALE"), CultureInfo.InvariantCulture, out double scale))
+        {
+            window.SetRenderScaling(scale);
+        }
         Step();
         return window;
     }
