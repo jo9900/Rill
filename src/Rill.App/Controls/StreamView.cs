@@ -6,8 +6,8 @@ using Rill.App.ViewModels;
 namespace Rill.App.Controls;
 
 /// <summary>
-/// Draws one stream from every source card to the virtual microphone. A
-/// stream swells with its source's level and is dashed while nothing flows.
+/// Draws one stream from every source to the ring of the virtual microphone.
+/// A stream swells with its source's level and is dashed while nothing flows.
 /// </summary>
 public sealed class StreamView : Control
 {
@@ -20,6 +20,24 @@ public sealed class StreamView : Control
 
     /// <summary>What the streams flow into.</summary>
     public Control? Mouth { get; set; }
+
+    public static readonly StyledProperty<Color> AccentProperty = AvaloniaProperty.Register<StreamView, Color>(nameof(Accent));
+    public static readonly StyledProperty<Color> PinkProperty = AvaloniaProperty.Register<StreamView, Color>(nameof(Pink));
+
+    static StreamView() => AffectsRender<StreamView>(AccentProperty, PinkProperty);
+
+    /// <summary>The colors that the streams turn into on their way; they take turns.</summary>
+    public Color Accent
+    {
+        get => GetValue(AccentProperty);
+        set => SetValue(AccentProperty, value);
+    }
+
+    public Color Pink
+    {
+        get => GetValue(PinkProperty);
+        set => SetValue(PinkProperty, value);
+    }
 
     private int _drawn;
 
@@ -37,7 +55,7 @@ public sealed class StreamView : Control
         var look = new HashCode();
         if (Cards is null || Mouth is null) return 0;
         look.Add(Mouth.TranslatePoint(default, this));
-        look.Add(Mouth.Bounds.Height);
+        look.Add(Mouth.Bounds.Size);
         look.Add(Bounds.Size);
         for (int i = 0; i < Cards.ItemCount; i++)
         {
@@ -53,22 +71,26 @@ public sealed class StreamView : Control
 
     public override void Render(DrawingContext context)
     {
-        if (Cards is null || Mouth is null || Mouth.TranslatePoint(new Point(0, Mouth.Bounds.Height / 2), this) is not { } mouth) return;
+        if (Cards is null || Mouth is null) return;
+        if (Mouth.TranslatePoint(new Point(Mouth.Bounds.Width / 2, Mouth.Bounds.Height / 2), this) is not { } mouth) return;
 
         using DrawingContext.PushedState clip = context.PushClip(new Rect(Bounds.Size));
+        double radius = Math.Min(Mouth.Bounds.Width, Mouth.Bounds.Height) / 2 - 5;
         int count = Cards.ItemCount;
         for (int i = 0; i < count; i++)
         {
             if (Cards.ContainerFromIndex(i) is not { DataContext: SourceViewModel source } card) continue;
             if (card.TranslatePoint(new Point(card.Bounds.Width, card.Bounds.Height / 2), this) is not { } start) continue;
 
-            double spread = Math.Min(Spacing, (Mouth.Bounds.Height - 16) / Math.Max(1, count));
-            var end = new Point(Bounds.Width, mouth.Y + (i - (count - 1) / 2.0) * spread);
-            Draw(context, source, new Point(0, start.Y), end);
+            // The streams meet the ring side by side, each on the circle itself.
+            double spread = Math.Min(Spacing, radius / Math.Max(1, count));
+            double offset = (i - (count - 1) / 2.0) * spread;
+            var end = new Point(mouth.X - Math.Sqrt(radius * radius - offset * offset), mouth.Y + offset);
+            Draw(context, source, new Point(Math.Max(0, start.X), start.Y), end, i % 2 == 0 ? Accent : Pink);
         }
     }
 
-    private static void Draw(DrawingContext context, SourceViewModel source, Point start, Point end)
+    private static void Draw(DrawingContext context, SourceViewModel source, Point start, Point end, Color target)
     {
         var path = new StreamGeometry();
         using (StreamGeometryContext geometry = path.Open())
@@ -79,14 +101,27 @@ public sealed class StreamView : Control
             geometry.EndFigure(isClosed: false);
         }
 
-        if (!source.IsLive || source.IsMuted)
+        bool flows = source.IsLive && !source.IsMuted;
+        if (!flows)
         {
             context.DrawGeometry(null, new Pen(WithOpacity(source.Color, 0.45), 1.5, Dry), path);
-            return;
         }
-        context.DrawGeometry(null, Stroke(WithOpacity(source.Color, 0.22), 3 + source.Level * 11), path);
-        context.DrawGeometry(null, Stroke(source.Brush, 2 + source.Level * 2.5), path);
+        else
+        {
+            context.DrawGeometry(null, Stroke(Blend(source.Color, target, start, end, 0.16), 6 + source.Level * 10), path);
+            context.DrawGeometry(null, Stroke(Blend(source.Color, target, start, end, 1), 2 + source.Level * 2), path);
+        }
+        // The port the stream leaves from.
+        context.DrawEllipse(flows ? source.Brush : WithOpacity(source.Color, 0.45), null, start, 4.5, 4.5);
     }
+
+    private static LinearGradientBrush Blend(Color from, Color to, Point start, Point end, double opacity) => new()
+    {
+        StartPoint = new RelativePoint(start, RelativeUnit.Absolute),
+        EndPoint = new RelativePoint(end, RelativeUnit.Absolute),
+        Opacity = opacity,
+        GradientStops = { new GradientStop(from, 0), new GradientStop(to, 1) },
+    };
 
     private static Pen Stroke(IBrush brush, double width) => new(brush, width, lineCap: PenLineCap.Round);
 
