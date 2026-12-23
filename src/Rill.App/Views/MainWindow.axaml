@@ -144,19 +144,18 @@
                       <Path Classes="icon" Width="19" Height="19" Stroke="{Binding Brush}" Data="{StaticResource IconSystem}" IsVisible="{Binding ShowsSystem}" />
                     </Panel>
                   </Border>
-                  <Grid Grid.Column="3" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+                  <Grid Grid.Column="3" RowDefinitions="Auto,Auto,3" VerticalAlignment="Center">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                       <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="170" ToolTip.Tip="{Binding Name}" />
                       <TextBlock Grid.Column="1" Classes="soft" Classes.warn="{Binding NeedsAttention}" Text="{Binding StatusText}"
                                  IsVisible="{Binding ShowsStatus}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0" ToolTip.Tip="{Binding StatusText}" />
                       <TextBlock Grid.Column="2" Classes="faint" Text="{Binding VolumeText}" VerticalAlignment="Center" />
                     </Grid>
-                    <!-- The meter is the slider's track. -->
-                    <Panel Grid.Row="1" Height="22" Margin="0,3,0,0">
-                      <c:LevelBar Height="6" VerticalAlignment="Center" Value="{Binding Level}" Fill="{Binding Brush}" Track="{DynamicResource Track}" />
-                      <Slider Classes="bare" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
-                              AutomationProperties.Name="{l:Text Volume}" />
-                    </Panel>
+                    <!-- Volume on top, and under it what actually comes in. -->
+                    <c:VolumeSlider Grid.Row="1" Margin="-7,1,-7,0" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
+                                    Track="{DynamicResource Track}" Fill="{DynamicResource InkFaint}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
+                                    AutomationProperties.Name="{l:Text Volume}" />
+                    <c:LevelBar Grid.Row="2" Height="3" Value="{Binding Level}" Fill="{Binding Brush}" Track="Transparent" />
                   </Grid>
                   <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                     <Button Classes="plain" Content="{l:Text Fix}" Command="{Binding FixCommand}" IsVisible="{Binding CanFix}" Margin="0,0,4,0" />
@@ -195,11 +194,9 @@
         </c:OutputRing>
         <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,0">
           <TextBlock Text="{l:Text VirtualMic}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Panel Grid.Column="1" Margin="12,0,6,0">
-            <Border Height="6" CornerRadius="3" VerticalAlignment="Center" Background="{DynamicResource Track}" />
-            <Slider Classes="bare" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
-                    AutomationProperties.Name="{l:Text Volume}" />
-          </Panel>
+          <c:VolumeSlider Grid.Column="1" Margin="8,0,2,0" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
+                          Track="{DynamicResource Track}" Fill="{DynamicResource Accent}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
+                          AutomationProperties.Name="{l:Text Volume}" />
           <Button Grid.Column="2" Classes="quiet" Classes.on="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
                   ToolTip.Tip="{Binding MuteLabel}" AutomationProperties.Name="{Binding MuteLabel}">
             <Panel>
@@ -265,11 +262,10 @@
       <ComboBox Grid.Column="2" ItemsSource="{Binding Outputs}" SelectedItem="{Binding MonitorOutput}" Width="230" VerticalAlignment="Center"
                 IsVisible="{Binding MonitorEnabled}"
                 DisplayMemberBinding="{Binding Name, DataType=vm:OutputChoice}" AutomationProperties.Name="{l:Text Monitor}" />
-      <Panel Grid.Column="3" Width="130" Margin="14,0" IsVisible="{Binding MonitorEnabled}">
-        <Border Height="6" CornerRadius="3" VerticalAlignment="Center" Background="{DynamicResource Track}" />
-        <Slider Classes="bare" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding MonitorVolume}"
-                SmallChange="1" LargeChange="10" AutomationProperties.Name="{l:Text Volume}" />
-      </Panel>
+      <c:VolumeSlider Grid.Column="3" Width="140" Margin="10,0" VerticalAlignment="Center" Minimum="0" Maximum="150" Value="{Binding MonitorVolume}"
+                      SmallChange="1" LargeChange="10" IsVisible="{Binding MonitorEnabled}"
+                      Track="{DynamicResource Track}" Fill="{DynamicResource Accent}" Thumb="{DynamicResource Thumb}" Rim="{DynamicResource ThumbRim}"
+                      AutomationProperties.Name="{l:Text Volume}" />
       <TextBlock Grid.Column="4" Classes="soft warn" Text="{Binding MonitorProblem}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding MonitorProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </Grid>
