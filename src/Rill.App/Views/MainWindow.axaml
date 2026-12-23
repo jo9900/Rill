@@ -84,7 +84,10 @@
                 </Grid>
                 <TextBlock Classes="soft" Text="{l:Text StartAtLoginHint}" TextWrapping="Wrap" />
               </StackPanel>
-              <TextBlock Classes="soft" Text="{Binding Version}" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="soft" Text="{Binding Version}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="link" Content="{l:Text StarOnGitHub}" Command="{Binding OpenRepositoryCommand}" />
+              </Grid>
             </StackPanel>
           </Flyout>
         </Button.Flyout>

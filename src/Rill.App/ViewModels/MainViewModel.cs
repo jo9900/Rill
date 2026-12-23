@@ -22,6 +22,7 @@ public sealed record LanguageChoice(string? Code, string Name);
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private const string DownloadPage = "https://vb-audio.com/Cable/";
+    private const string RepositoryPage = "https://github.com/jo9900/Rill";
     private const string SoundSettings = "ms-settings:sound";
     private const double MeterFall = 0.035;
 
@@ -279,6 +280,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void OpenSoundSettings() => Desktop.Open(SoundSettings);
+
+    [RelayCommand]
+    private void OpenRepository() => Desktop.Open(RepositoryPage);
 
     private void Change(RillSettings settings)
     {

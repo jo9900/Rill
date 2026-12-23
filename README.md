@@ -49,3 +49,5 @@ dotnet publish src/Rill.App -c Release -r win-x64 --self-contained -o artifacts/
 ## License
 
 Copyright 2026 Jetstream Labs. Rill is released under the [Apache License 2.0](LICENSE). The software it includes is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). VB-CABLE is separate software by VB-Audio with its own terms.
+
+If you find Rill useful, a star on GitHub helps other people find it.
