@@ -122,18 +122,6 @@
     <Setter Property="Opacity" Value="0.55" />
   </Style>
 
-  <!-- A slider that shows only its thumb, for lying on top of a meter. -->
-  <Style Selector="Slider.bare">
-    <Style.Resources>
-      <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
-      <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="Transparent" />
-      <SolidColorBrush x:Key="SliderTrackFillPressed" Color="Transparent" />
-      <SolidColorBrush x:Key="SliderTrackValueFill" Color="Transparent" />
-      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="Transparent" />
-      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="Transparent" />
-    </Style.Resources>
-  </Style>
-
   <!-- Popups do not inherit from the window. -->
   <Style Selector="FlyoutPresenter">
     <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
